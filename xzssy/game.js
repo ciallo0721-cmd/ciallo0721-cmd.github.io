@@ -17,7 +17,15 @@
     WALK: 2.05, RUN: 3.45, EYE: 1.62, RADIUS: 0.32,
     FEAR_DARK: 0.30, FEAR_LIT: 0.05,
     MAXLIGHT: 4,
-    START_CLOCK: 21 * 60          // 21:00 进屋
+    START_CLOCK: 21 * 60,          // 21:00 进屋
+    /* 难度系数：timeScale 时间流速(越快一天越短越轻松) / fearMul 恐惧增速 /
+       hauntMul 灵异间隔倍率(越大越稀) / ghostMul 鬼速倍率 */
+    DIFF: {
+      intern: { name: '实习', timeScale: 1.4, fearMul: 0.72, hauntMul: 1.35, ghostMul: 0.85 },
+      normal: { name: '正式', timeScale: 1.0, fearMul: 1.0, hauntMul: 1.0, ghostMul: 1.0 },
+      senior: { name: '资深', timeScale: 0.85, fearMul: 1.3, hauntMul: 0.72, ghostMul: 1.18 }
+    },
+    NIGHTMARE_TIME: 22             // 噩梦追逐存活秒数
   };
 
   /* ---------------- 状态 ---------------- */
@@ -37,7 +45,12 @@
     evT: 6, hauntT: 22, lastEv: '',
     ghost: null, ghostT: 0,
     nightStart: 0, deadReason: '',
-    hasTV: false, hasPC: false
+    hasTV: false, hasPC: false,
+    /* 扩展系统状态 */
+    diff: 'normal', daily: false, dream: null, pendingFake: false,
+    nightmare: false, nmT: 0,
+    nightVision: false, fearMax: 0, review: null, pay: 2000,
+    ghostCool: {}                   // 各鬼模式的出场冷却
   };
 
   /* ---------------- 主播模式 ---------------- */
@@ -66,11 +79,63 @@
     });
     // 还在简报页时立即重渲染，勾上就能看到效果
     if (!S.started && S.map && S.grid) renderIntro();
-    toast(on ? '主播模式：开 · 敏感词已替换为 ❤💥🔴' : '主播模式：关', on ? 'good' : '');
+    toast(on ? '主播模式：开 · 敏感词已替换为 ❤💥🔴，观众已就位' : '主播模式：关', on ? 'good' : '');
+    if (on) {
+      setTimeout(function () { dm('hello', '观众们晚上好，欢迎来到深夜试睡直播间'); }, 800);
+    }
+  }
+
+  /* ---------------- 模拟直播间弹幕（主播模式） ---------------- */
+  var DM_POOL = {
+    hello: ['来了来了', '前排', '又是通宵局？', '主播注意安全', '蹲一个突脸', '这单多少钱'],
+    light: ['？？？', '房子里有人吧', '主播回头', '天花板？？', '它只是路过', '毛骨悚然', '这音效谁配的'],
+    mid: ['跳闸了哈哈哈', '电视自己开了？？', '主播快跑', '后！面！', '不敢关灯了', '床底那下我头也麻了'],
+    high: ['前面有东西', '别过去', '空气变冷了……', '快拍照取证', '它融进墙里了', '我勒个豆'],
+    chase: ['跑啊啊啊啊', '它看见你了', '别回头', '六个？？', '退退退退退', '好家伙，团灭预警'],
+    hunt: ['它抓住你了？？', '这是什么礼貌鬼', '它走了？', '没事了没事了', '它只是想让你睡一觉'],
+    jump: ['啊啊啊啊啊', '猝不及防', '耳机党报销了', '主播节哀', '吓得我手机掉了', '提前下班'],
+    possess: ['主播被夺舍了', '这不是你！', '电子木鱼救一下', '快离开那个房间', '回魂了回魂了'],
+    power: ['跳闸名场面', '黑暗里有什么', '这电费谁交', '配电箱在哪里'],
+    tv: ['MV 自动播放', '灵异点歌台', '这歌听过', '鬼才看得完'],
+    touch: ['撞上了！', '它有伤害的！', '它闻到你了', '这味道不对'],
+    police: ['报警了报警了', '正义执行', '它等这通电话等了四年', '泪目', '结局要来了'],
+    caught: ['晕了 3 秒', '礼貌鬼', '它走的时候还带上门吗', '有素质的鬼'],
+    nightmare: ['梦魇来了', '跑跑跑', '往门口跑', '这梦有点真', '心跳声好大'],
+    nmdead: ['突脸杀', '梦醒了没', '下一秒尖叫', '吓死'],
+    good: ['好梦？难得啊', '回 san 了', '今晚能睡了', '大家都睡吧', '醒了记得关浏览器'],
+    fake: ['假醒！！', '梦中梦', '头皮发麻', '这谁分得清', '庄周梦蝶']
+  };
+
+  function dm(kind, txt) {
+    if (!S.streamer) return;
+    var box = $('danmaku');
+    if (!box) return;
+    if (box.children.length > 7) return;   // 控制密度，别把画面刷没了
+    var pool = DM_POOL[kind] || DM_POOL.light;
+    var el = document.createElement('span');
+    el.className = 'dm';
+    el.textContent = maskWords(txt || pick(pool));
+    el.style.top = (6 + Math.random() * 56) + '%';
+    el.style.fontSize = (12 + Math.random() * 4).toFixed(0) + 'px';
+    box.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 8200);
+  }
+
+  /* ---------------- 相机夜视 ---------------- */
+  function toggleNightVision(force) {
+    var on = (force === undefined) ? !S.nightVision : !!force;
+    S.nightVision = on;
+    document.body.classList.toggle('nightvision', on);
+    sfx.buzz(0.15);
+    if (S.camMode) {
+      $('vfInfo').textContent = on ? '夜视中 · 它更容易注意到你 · N 键关闭' : '取景中 · N 键夜视 · 左键快门';
+    }
+    toast(on ? '夜视开启 · 黑暗里看得清了，但它也看得清你' : '夜视关闭', on ? 'bad' : '');
+    dm('nv', on ? '主播开夜视了' : '夜视关了');
   }
 
   /* ---------------- 引擎 ---------------- */
-  var renderer, scene, camera, torch, fill;
+  var renderer, scene, camera, torch, fill, ambLight;
   var clock = null;
   var quality = (typeof isTouch === 'function' && isTouch()) ? 0.72 : 0.85;
 
@@ -88,6 +153,7 @@
 
     var amb = new THREE.AmbientLight(0x3d5068, 1.0);
     scene.add(amb);
+    ambLight = amb;
 
     torch = new THREE.SpotLight(0xfff0cc, 1.55, 20, Math.PI / 7.2, 0.62, 1.35);
     torch.position.set(0, 0, 0.05);
@@ -114,20 +180,44 @@
   }
 
   /* ---------------- 抽签 ---------------- */
+  /* seeded 随机（每日挑战用） */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function dailySeed() {
+    var d = new Date();
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  }
+  function dailyTag() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
   function rollRun() {
-    // 支持 ?map=m3&bg=b4 固定本局（调试 / 自选），?debug=1 显示输入状态
+    // 支持 ?map=m3&bg=b4 固定本局（调试 / 自选），?debug=1 显示输入状态，?daily=1 今日委托
     var q = new URLSearchParams(location.search);
     S.debug = q.has('debug');
+    S.daily = q.get('daily') === '1';
     var wantMap = q.get('map'), wantBg = q.get('bg');
+    // 每日挑战：无 ?bg/ ?map 时用日期种子固定本局
+    var rng = (S.daily && !wantBg && !wantMap) ? mulberry32(dailySeed()) : null;
+    var _pick = function (arr) { return rng ? arr[Math.floor(rng() * arr.length)] : pick(arr); };
     // 先定背景，再从「这个故事允许的户型池」里抽（不同故事不共用户型）
-    S.bg = XZ.BGS.filter(function (b) { return b.id === wantBg; })[0] || pick(XZ.BGS);
+    S.bg = XZ.BGS.filter(function (b) { return b.id === wantBg; })[0] || _pick(XZ.BGS);
     var pool = XZ.MAPS.filter(function (m) {
       return !S.bg.maps || S.bg.maps.indexOf(m.id) >= 0;
     });
     if (!pool.length) pool = XZ.MAPS;
-    S.map = XZ.MAPS.filter(function (m) { return m.id === wantMap; })[0] || pick(pool);
+    S.map = XZ.MAPS.filter(function (m) { return m.id === wantMap; })[0] || _pick(pool);
     S.grid = XZ.makeGrid(S.map);
     window.__xz = S;   // 调试用：简报页也能读到状态
+    try { S.diff = localStorage.getItem('xz_diff') || 'normal'; } catch (e) { S.diff = 'normal'; }
+    if (!CFG.DIFF[S.diff]) S.diff = 'normal';
     S.day = 1; S.t = 0; S.bonus = 0; S.fear = 0;
     try { S.streamer = localStorage.getItem('xz_streamer') === '1'; } catch (e) { S.streamer = false; }
     S.totalTasks = 0; S.photos = []; S.cameras = {}; S.cooked = false;
@@ -214,6 +304,18 @@
 
     S.hasTV = house.interact.some(function (i) { return i.kind === 'tv'; });
     S.hasPC = house.interact.some(function (i) { return i.kind === 'pc'; });
+    dexMark('bgs', S.bg.id);
+    // 音效/环境音量与底噪
+    try {
+      var v0 = parseFloat(localStorage.getItem('xz_vol') || '1');
+      var a0 = parseFloat(localStorage.getItem('xz_amb') || '0.55');
+      if (!isNaN(v0)) sfx.setVol(v0);
+      if (!isNaN(a0)) sfx.setAmbVol(a0);
+      var vr = $('volRange'), ar = $('ambRange');
+      if (vr && !isNaN(v0)) vr.value = v0;
+      if (ar && !isNaN(a0)) ar.value = a0;
+    } catch (e) { }
+    sfx.amb(true);
 
     // 限流点光源：只保留面积最大的 N 个
     limitLights(house);
@@ -459,6 +561,7 @@
       if (k === 'e') { e.preventDefault(); doInteract(); }
       else if (k === 'f') { e.preventDefault(); toggleTorch(); }
       else if (k === 'c') { e.preventDefault(); toggleCam(); }
+      else if (k === 'n' && S.camMode) { e.preventDefault(); toggleNightVision(); }
       else if (k === 'h') { e.preventDefault(); openManual(); }
       else if (k === 'q') { e.preventDefault(); openPhone(); }
       else if (k === 'p') { e.preventDefault(); openAlbum(); }
@@ -491,14 +594,34 @@
     });
     $('resumeBtn').addEventListener('click', function () { setPause(false); requestLock(); });
     $('manualBtn2').addEventListener('click', function () { setPause(false); openManual(); });
+    $('dexBtn2').addEventListener('click', function () { openDex(); });
     $('quitBtn').addEventListener('click', function () { endRun('quit'); });
     $('panelClose').addEventListener('click', closePanel);
     $('againBtn').addEventListener('click', function () { location.reload(); });
-    $('sleepNext').addEventListener('click', nextDay);
+    $('sleepNext').addEventListener('click', onSleepNext);
+    $('shareBtn').addEventListener('click', drawShareCard);
     $('sensRange').addEventListener('input', function (e) { S.sens = parseFloat(e.target.value) || 1; });
+    $('volRange').addEventListener('input', function (e) {
+      var v = parseFloat(e.target.value) || 1;
+      sfx.setVol(v);
+      try { localStorage.setItem('xz_vol', String(v)); } catch (er) { }
+    });
+    $('ambRange').addEventListener('input', function (e) {
+      var v = parseFloat(e.target.value) || 0.55;
+      sfx.setAmbVol(v);
+      try { localStorage.setItem('xz_amb', String(v)); } catch (er) { }
+    });
 
     // 手机 UI（App 网格 / 报警长按 / 收起条）
     bindPhoneUI();
+    // 音量滑条初始值
+    var vr0 = $('volRange'), ar0 = $('ambRange');
+    try {
+      var v0 = parseFloat(localStorage.getItem('xz_vol') || '1');
+      var a0 = parseFloat(localStorage.getItem('xz_amb') || '0.55');
+      if (!isNaN(v0) && vr0) vr0.value = v0;
+      if (!isNaN(a0) && ar0) ar0.value = a0;
+    } catch (e) { }
   }
 
   /* ---------------- 触控：左摇杆移动 / 右摇杆视角 ---------------- */
@@ -643,6 +766,28 @@
       return;
     }
 
+    // 梦魇追逐：时间/任务/普通事件全部冻结，只有你、鬼、和一扇门
+    if (S.nightmare) {
+      updatePlayer(dt);
+      updateFear(dt * 0.5);
+      updateGhost(dt);
+      S.nmT -= dt;
+      var spc = S.map.spawn;
+      var doorX = spc.x + S.house.off.x, doorZ = spc.y + S.house.off.z;
+      var dDoor = Math.hypot(S.pos.x - doorX, S.pos.z - doorZ);
+      // 开场 1.6 秒内不判门口（鬼还没现身，站在门边不该秒醒）
+      if ((S.nmT <= 0 || dDoor < 2.4) && S.nmT < CFG.NIGHTMARE_TIME - 1.6) {
+        if (S.ghost) S.ghost.group.visible = false;
+        S.paused = true;
+        wakeFromNightmare(false);
+        return;
+      }
+      render();
+      S.uiT = (S.uiT || 0) + dt;
+      if (S.uiT > 0.16) { S.uiT = 0; updateHUD(); }
+      return;
+    }
+
     updatePlayer(dt);
     updateTime(dt);
     updateFear(dt);
@@ -651,6 +796,8 @@
     updatePrompt();
     updateRoomTag(dt);
     adaptive(dt);
+
+    updateDawn(dt);
 
     render();
     S.uiT = (S.uiT || 0) + dt;
@@ -678,6 +825,34 @@
       if (fps < 38 && quality > 0.48) { quality = Math.max(0.48, quality - 0.14); renderer.setPixelRatio(base * quality); }
       else if (fps > 58 && quality < 1) { quality = Math.min(1, quality + 0.05); renderer.setPixelRatio(base * quality); }
     }
+  }
+
+  /* ---------------- 清晨渐变：第二天后半段，天开始亮 ---------------- */
+  var DAWN_SKY = null, DAWN_FOG = null, NIGHT_SKY = null, NIGHT_FOG = null;
+  function updateDawn(dt) {
+    if (!scene || S.day < CFG.DAYS || S.debugMode || S.nightmare) return;
+    if (!DAWN_SKY) {
+      DAWN_SKY = new THREE.Color(0x9fb4d8); DAWN_FOG = new THREE.Color(0x8fa3c4);
+      NIGHT_SKY = new THREE.Color(0x03040a); NIGHT_FOG = new THREE.Color(0x05070c);
+    }
+    var progress = barsUsed() / CFG.BARS;
+    var t = clamp((progress - 0.45) / 0.5, 0, 1);   // 最后一个时间条过半后开始亮
+    if (t <= 0 && !S.dawnT) return;
+    S.dawnT = t;
+    S.dawnAcc = (S.dawnAcc || 0) + dt;
+    if (S.dawnAcc < 0.3 && t < 1) return;
+    S.dawnAcc = 0;
+    scene.background.copy(NIGHT_SKY).lerp(DAWN_SKY, t * 0.82);
+    scene.fog.color.copy(NIGHT_FOG).lerp(DAWN_FOG, t * 0.85);
+    scene.fog.density = 0.055 - t * 0.02;
+    if (ambLight) {
+      ambLight.intensity = 1.0 + t * 1.5;
+      ambLight.color.setHex(0x3d5068).lerp(new THREE.Color(0xd8c9a8), t);
+    }
+    // 晨光下灯光存在感变弱
+    S.house.lights.forEach(function (L) {
+      if (L.hasLight && L.on) L.light.intensity = 0.85 * (1 - t * 0.45);
+    });
   }
 
   /* ---------------- 玩家 ---------------- */
@@ -752,7 +927,8 @@
   }
 
   function updateTime(dt) {
-    S.t += dt;
+    var tsc = (CFG.DIFF[S.diff] || CFG.DIFF.normal).timeScale;
+    S.t += dt * tsc;
 
     // 厕所任务计时（游戏分钟）
     var rid = roomIdAt(S.pos.x, S.pos.z);
@@ -778,7 +954,11 @@
     var lit = S.power;
     var gain = lit ? CFG.FEAR_LIT : CFG.FEAR_DARK;
     if (S.torch) gain *= 0.72;
+    gain *= (CFG.DIFF[S.diff] || CFG.DIFF.normal).fearMul;
     S.fear = clamp(S.fear + gain * dt, 0, 100);
+    if (S.fear > S.fearMax) S.fearMax = S.fear;
+    // 环境底噪随恐惧渗入
+    sfx.ambLevel(S.fear / 100);
 
     if (S.fear >= 100 && !S.over) {
       S.fear = 45;
@@ -850,14 +1030,15 @@
       ambientSFX();
     }
 
-    //  haunt 事件
+    //  haunt 事件（难度系数 + 夜视惩罚：开着夜视它来得更勤）
     S.hauntT -= dt;
     if (S.hauntT <= 0) {
       var gapR = {
         '轻': [55, 80], '轻中': [46, 66], '中': [38, 56], '中高': [34, 48],
         '高': [34, 50], '噩梦': [30, 44], '复仇': [26, 38], '特殊': [50, 74], 'DEBUG': [1e9, 1e9]
       }[S.bg.level] || [50, 70];
-      S.hauntT = rnd(gapR[0], gapR[1]);
+      var hm = (CFG.DIFF[S.diff] || CFG.DIFF.normal).hauntMul * (S.nightVision ? 0.72 : 1);
+      S.hauntT = rnd(gapR[0], gapR[1]) * hm;
       haunt();
     }
   }
@@ -881,13 +1062,28 @@
     var fam = pick(pool);
     var here = roomIdAt(S.pos.x, S.pos.z);
     var inTrig = here && bg.triggers.indexOf(here) >= 0;
+    var gt = bg.ghostType || '';
+    // 突脸鬼有出场冷却，别连环跳脸
+    if (gt && (S.ghostCool[gt] || 0) > performance.now()) { S.hauntT = 14; return; }
 
     if (fam === 'light') {
-      if (here === bg.deathRoom) {
+      if (gt === 'spad') {
+        // 攀爬鬼：不伤人，只是它在
+        spawnSpectre(bg, { mode: 'crawl', dur: 16 });
+        sfx.creak();
+        subtitle(pick([
+          '天花板上有东西在缓慢爬行。它在避开你手电的光。',
+          '有人贴着墙往高处爬。很慢，很安静，没有敌意。',
+          '它趴在天花板角落里。你看它，它就把头转开。'
+        ]), 4.5);
+        S.fear += 5;
+        dm('light');
+      } else if (here === bg.deathRoom) {
         sfx.creak();
         spawnSpectre(bg, { mode: 'stare', dur: 6 });
         subtitle('主卧门口站着一个人。他没有动，也没有看你。', 4.5);
         S.fear += 9;
+        dm('light');
       } else {
         sfx.thump(0.7);
         var defLines = [
@@ -899,46 +1095,80 @@
         ];
         subtitle(pick(defLines.concat(bg.whispers || [])), 4);
         S.fear += 5;
+        dm('light');
       }
       return;
     }
 
     if (fam === 'mid') {
+      // 摇晃鬼（外界因素离世）：偶尔现身，摇摇晃晃走过来
+      if (gt === 'mead' && Math.random() < 0.42) {
+        spawnSpectre(bg, { mode: 'shamble', dur: 1e9 });
+        sfx.whisper(1.8);
+        subtitle(pick([
+          '有个人影在走廊里晃。走得很慢，很歪，像随时会倒。',
+          '它拖着脚在走。你数不清它是往这边来，还是只是停不下来。',
+          '一个影子靠着墙，慢慢挪。它好像看不见你，又好像只看得见你。'
+        ]), 4.5);
+        S.fear += 11;
+        dm('mid');
+        return;
+      }
       var roll = Math.random();
       if (!S.safe && roll < 0.28) {
         sfx.thump(1.6); flashScreen(0.28);
         subtitle('有什么东西从床底下抓住了你的脚踝。冰的。', 4);
         S.fear += 17;
+        dm('mid');
       } else if (roll < 0.5 && S.power) {
         setPower(false); sfx.breaker();
         toast('配电箱跳闸了', 'bad');
         subtitle('屋子一下子黑了。跳闸的声音是从你身后传来的。', 4);
         S.fear += 11;
+        dm('power');
       } else if (roll < 0.7 && S.hasTV) {
         setTV(true, true);
         subtitle('电视自己亮了。画面上是那首歌的 MV，音量开到了最大。', 5);
         S.fear += 13;
+        dm('tv');
       } else {
         spawnSpectre(bg, { mode: 'walk', dur: 7 });
         subtitle('浅睡一样的感觉压下来。有个人形从走廊这头走到那头。', 4.5);
         S.fear += 10;
+        dm('mid');
       }
       return;
     }
 
     if (fam === 'high') {
+      // 突脸鬼：半透明，蹲点等你踩过去
+      if (gt === 'jps' && Math.random() < 0.5) {
+        spawnSpectre(bg, { mode: 'lurk', dur: 24 });
+        sfx.whisper(1.5);
+        subtitle(pick([
+          '空气变冷了。有个半透明的影子站在房间深处，几乎融进墙里。',
+          '它就在那儿，一动不动，像一层没擦干净的水渍。',
+          '有什么东西蹲在房间里。你总觉得它刚才不在那个位置。'
+        ]), 4.5);
+        S.fear += 10;
+        dm('high');
+        return;
+      }
       if (inTrig && here === 'kitchen') {
         sfx.thump(1.2);
         subtitle('刀架上的刀自己动了一下，刀尖朝着你。', 4);
         S.fear += 12;
+        dm('high');
       } else if (inTrig && here === 'esports') {
         if (!S.immune) possess('pc');
         subtitle('电脑屏幕自己亮起来，登录界面在等你。', 4);
         S.fear += 9;
+        dm('possess');
       } else {
         spawnSpectre(bg, { mode: 'walk', dur: 6 });
         sfx.creak();
         S.fear += 8;
+        dm('high');
       }
       return;
     }
@@ -952,12 +1182,15 @@
       })
       .sort(function (a, b) { return a.d - b.d; });
     var room = cand.length ? cand[Math.random() < 0.6 ? 0 : Math.min(1, cand.length - 1)].id : bg.triggers[0];
-    spawnSpectre(bg, { mode: 'chase', dur: bg.special === 'revenge' ? 15 : 13, room: room });
+    // surprise（复仇鬼）：抓到不杀——晕 3 秒，它自己走开
+    var spMode = (gt === 'surprise') ? 'hunt' : 'chase';
+    spawnSpectre(bg, { mode: spMode, dur: bg.special === 'revenge' ? 15 : 13, room: room });
     sfx.sting();
     subtitle(bg.special === 'revenge'
       ? '有人在走廊尽头站着。他没有脸，但你能确定他在看你。'
       : '走廊里有六个影子。它们同时转过头来。', 4.5);
     S.fear += bg.special === 'revenge' ? 11 : 9;
+    dm(spMode === 'hunt' ? 'hunt' : 'chase');
   }
 
   /* ---------------- 鬼影 ---------------- */
@@ -966,13 +1199,13 @@
       var g = new THREE.Group();
       var body = new THREE.Mesh(
         new THREE.CylinderGeometry(0.24, 0.36, 1.42, 9),
-        new THREE.MeshBasicMaterial({ color: 0x04050a })
+        new THREE.MeshBasicMaterial({ color: 0x04050a, transparent: true, opacity: 1 })
       );
       body.position.y = 0.72;
       g.add(body);
       var head = new THREE.Mesh(
         new THREE.SphereGeometry(0.165, 9, 7),
-        new THREE.MeshBasicMaterial({ color: 0x04050a })
+        new THREE.MeshBasicMaterial({ color: 0x04050a, transparent: true, opacity: 1 })
       );
       head.position.y = 1.58;
       g.add(head);
@@ -984,7 +1217,11 @@
       });
       g.visible = false;
       scene.add(g);
-      S.ghost = { group: g, body: body, head: head, eyeMat: eyeMat, t: 0, mode: '', speed: 0 };
+      S.ghost = {
+        group: g, body: body, head: head, eyeMat: eyeMat, t: 0, mode: '', speed: 0,
+        mats: [body.material, head.material], hideT: 0, wobble: Math.random() * 9,
+        drift: new THREE.Vector3(1, 0, 0), caught: false
+      };
     }
 
     var G = S.ghost;
@@ -998,71 +1235,224 @@
     G.group.position.set(target.x + rnd(-0.9, 0.9), 0, target.z + rnd(-0.9, 0.9));
     G.mode = opt.mode || 'stare';
     G.t = opt.dur || 6;
-    G.speed = G.mode === 'chase' ? (bg.ghostSpeed || 1.6) : (G.mode === 'friend' ? 1.1 : 0.9);
-    G.tell = G.mode === 'chase' ? 1.2 : 0;   // 出场僵直：先亮个相，别贴脸秒杀
+    var gm = (CFG.DIFF[S.diff] || CFG.DIFF.normal).ghostMul;
+    var base = G.mode === 'chase' ? (bg.ghostSpeed || 1.6)
+      : G.mode === 'hunt' ? (bg.ghostSpeed || 1.6)
+      : G.mode === 'shamble' ? 0.72
+      : G.mode === 'lurk' ? 0.22
+      : G.mode === 'crawl' ? 0.3
+      : G.mode === 'friend' ? 1.1 : 0.9;
+    G.speed = base * gm;
+    G.tell = (G.mode === 'chase' || G.mode === 'hunt') ? 1.2 : 0;   // 出场僵直：先亮个相，别贴脸秒杀
     G.path = null;
     G.repath = 0;
+    G.caught = false;
+    G.hideT = 0;
+    G.mats.forEach(function (m) { m.opacity = G.mode === 'lurk' ? 0.42 : 1; m.transparent = G.mode === 'lurk'; });
+    G.drift.set(rnd(-1, 1), 0, rnd(-1, 1)).normalize();
     G.eyeMat.color.setHex(bg.color);
     G.group.visible = true;
+    G.group.scale.set(1, 1, 1);
     G.group.rotation.y = Math.atan2(S.pos.x - G.group.position.x, S.pos.z - G.group.position.z);
+  }
+
+  /* 突脸杀：鬼怼到面前，恐惧暴涨，然后消失（不死，恐惧顶了自然昏厥） */
+  function jumpscare(reason) {
+    var G = S.ghost;
+    if (G) {
+      // 怼脸：贴到玩家眼前 0.65m，脸对着你
+      var dir = new THREE.Vector3(-Math.sin(S.yaw), 0, -Math.cos(S.yaw));
+      G.group.position.set(S.pos.x + dir.x * 0.65, 0, S.pos.z + dir.z * 0.65);
+      G.group.rotation.y = Math.atan2(S.pos.x - G.group.position.x, S.pos.z - G.group.position.z);
+      G.mats.forEach(function (m) { m.opacity = 1; m.transparent = false; });
+      G.group.scale.set(1.25, 1.18, 1.25);
+      var gt2 = S.bg.ghostType;
+      if (gt2) S.ghostCool[gt2] = performance.now() + (reason === 'nightmare' ? 0 : 14000);
+      setTimeout(function () { if (G) G.group.visible = false; }, 850);
+    }
+    S.fear = clamp(S.fear + (reason === 'nightmare' ? 30 : 42), 0, 100);
+    sfx.sting();
+    sfx.thump(2);
+    sfx.tinnitus(1.6);
+    flashScreen(0.95);
+    S.freeze = 0.9;
+    subtitle(reason === 'nightmare'
+      ? '一张脸撞进你的视野——\n你在自己的尖叫声里醒来了。'
+      : '它一直都在那儿。你踩进了它等了很久的地方。', 3.6);
+    dm('jump');
+    if (typeof gtag === 'function') gtag('event', 'xzssy_jump', { bg: S.bg.id });
+  }
+
+  /* surprise 抓捕：抓住你——然后松开。你晕过去 3 秒，它走开 */
+  function catchSurprise() {
+    var G = S.ghost;
+    S.caught = (S.caught || 0) + 1;
+    if (G) {
+      G.caught = true;
+      G.group.visible = false;
+    }
+    S.freeze = 3.0;
+    S.camMode = false;
+    $('viewfinder').classList.add('hidden');
+    $('crosshair').classList.remove('hidden');
+    fadeTo(0.95);
+    sfx.heart(1);
+    sfx.tinnitus(2.8);
+    subtitle('它抓住了你。\n很冷。但你没有听到任何声音——它松开了。\n你倒下去的时候，它已经往别的房间走了。', 4);
+    setTimeout(function () {
+      fadeTo(0);
+      S.fear = clamp(S.fear + 22, 0, 100);
+      toast('你醒了。屋子里换了个方向的风。', 'bad');
+      dm('caught');
+    }, 3000);
+    if (typeof gtag === 'function') gtag('event', 'xzssy_caught', { bg: S.bg.id });
   }
 
   function updateGhost(dt) {
     var G = S.ghost;
     if (!G || !G.group.visible) return;
     G.t -= dt;
+    G.wobble += dt;
     // 先判「它该走了」：到期这一帧直接退场，不再判伤
     // （以前判伤在到期之前，导致它在消失的瞬间顺手把你带走）
-    if (G.t <= 0 && G.mode === 'chase') {
+    if (G.t <= 0 && (G.mode === 'chase' || G.mode === 'hunt')) {
       G.group.visible = false;
       toast('它退回了黑暗里');
       S.fear = Math.min(100, S.fear + 2);
       return;
     }
-    G.group.position.y = Math.sin(performance.now() / 520) * 0.045;
 
     var dx = S.pos.x - G.group.position.x, dz = S.pos.z - G.group.position.z;
     var dist = Math.hypot(dx, dz);
+    // 漂浮感（爬墙的 crawl 自己控制高度）
+    if (G.mode !== 'crawl' && G.mode !== 'lurk') {
+      G.group.position.y = Math.sin(performance.now() / 520) * 0.045;
+    }
 
     if (G.mode === 'chase') {
-      if (G.tell > 0) G.tell -= dt;
-      G.repath -= dt;
-      if (G.repath <= 0 || !G.path) {
-        G.path = bfsPath(G.group.position.x, G.group.position.z, S.pos.x, S.pos.z);
-        G.repath = 0.32;
-      }
-
-      var mvx, mvz;
-      if (G.path && G.path.length) {
-        var gW = S.grid.W, gOff = S.house.off;
-        var cell = G.path[0];
-        var wxp = (cell % gW) + 0.5 + gOff.x;
-        var wzp = Math.floor(cell / gW) + 0.5 + gOff.z;
-        var vx = wxp - G.group.position.x, vz = wzp - G.group.position.z;
-        var vd = Math.hypot(vx, vz) || 1;
-        mvx = vx / vd; mvz = vz / vd;
-        if (vd < 0.3) G.path.shift();
-      } else {
-        // 走不通（被家具堵住之类）才退回直线，正常情况不会穿墙
-        mvx = dx / (dist || 1);
-        mvz = dz / (dist || 1);
-      }
-
-      if (!S.safe && G.tell <= 0) {
-        var sp = G.speed * dt;
-        G.group.position.x += mvx * sp;
-        G.group.position.z += mvz * sp;
-      }
-      G.group.rotation.y = Math.atan2(dx, dz);
-      if (dist < 1.05 && !S.safe && !S.immune && !S.over && !(S.dying > 0)) {
+      ghostChaseStep(G, dt, dx, dz, dist, function () {
+        // 梦魇追逐里被抓 = 突脸梦醒，不是真死
+        if (S.nightmare) {
+          if (S.safe || S.immune) return;
+          jumpscare('nightmare');
+          S.paused = true;
+          wakeFromNightmare(true);
+          return;
+        }
         S.deadReason = 'chase';
         S.dying = 1.25;              // 死亡镜头：镜头被拽向它，然后才结算
         S.paused = false;
         sfx.sting();
         sfx.heart(1);
+      });
+      if (dist < 3 && !S.safe) S.fear += dt * 4;
+    } else if (G.mode === 'hunt') {
+      // surprise：追，但抓到=晕 3 秒，不杀
+      ghostChaseStep(G, dt, dx, dz, dist, function () {
+        if (S.safe || S.immune) return;
+        catchSurprise();
+      });
+      if (dist < 3 && !S.safe) S.fear += dt * 4;
+    } else if (G.mode === 'lurk') {
+      // jps 突脸鬼：半透明，几乎不动，缓慢漂移。踩到=突脸
+      var op = 0.3 + Math.sin(performance.now() / 700) * 0.14;
+      G.mats.forEach(function (m) { m.opacity = op; });
+      G.group.position.x += G.drift.x * G.speed * dt;
+      G.group.position.z += G.drift.z * G.speed * dt;
+      // 漂出房间边缘就换方向
+      var gx = G.group.position.x - S.house.off.x, gz = G.group.position.z - S.house.off.z;
+      if (!S.grid.walk(Math.floor(gx), Math.floor(gz)) || Math.random() < dt * 0.25) {
+        G.drift.set(rnd(-1, 1), 0, rnd(-1, 1)).normalize();
+      }
+      G.group.rotation.y = Math.atan2(dx, dz);
+      if (dist < 3) S.fear += dt * 2.2;
+      if (dist < 0.92 && !S.safe && !S.immune && !S.over) jumpscare();
+    } else if (G.mode === 'shamble') {
+      // mead 摇晃鬼：慢、歪、大部分时间躲着看不见，但碰到有伤害
+      if (G.hideT > 0) {
+        G.hideT -= dt;
+        G.group.visible = false;
         return;
       }
-      if (dist < 3 && !S.safe) S.fear += dt * 4;
+      G.group.visible = true;
+      // 现身 9~14 秒后躲起来 16~30 秒
+      if (G.t <= 0) {
+        G.t = rnd(9, 14);
+        G._hidden = rnd(16, 30);
+        return;
+      }
+      if (G._hidden && G._hidden > 0) {
+        G._hidden -= dt;
+        if (G._hidden <= 0) {
+          // 换个离玩家不远的房间重新出现
+          var tr = S.bg.triggers.filter(function (r) { return r !== roomIdAt(S.pos.x, S.pos.z); });
+          var rc = roomCenter(tr.length ? pick(tr) : S.bg.deathRoom);
+          if (rc) G.group.position.set(rc.x + rnd(-1, 1), 0, rc.z + rnd(-1, 1));
+          G.group.visible = true;
+          G.t = rnd(9, 14);
+        } else {
+          G.group.visible = false;
+          return;
+        }
+      }
+      // 摇摇晃晃地朝玩家方向挪
+      G.repath -= dt;
+      if (G.repath <= 0 || !G.path) {
+        G.path = bfsPath(G.group.position.x, G.group.position.z, S.pos.x, S.pos.z);
+        G.repath = 0.5;
+      }
+      var mvx2 = dx / (dist || 1), mvz2 = dz / (dist || 1);
+      if (G.path && G.path.length) {
+        var gW2 = S.grid.W, gOff2 = S.house.off;
+        var cell2 = G.path[0];
+        var wx2 = (cell2 % gW2) + 0.5 + gOff2.x;
+        var wz2 = Math.floor(cell2 / gW2) + 0.5 + gOff2.z;
+        var vx2 = wx2 - G.group.position.x, vz2 = wz2 - G.group.position.z;
+        var vd2 = Math.hypot(vx2, vz2) || 1;
+        mvx2 = vx2 / vd2; mvz2 = vz2 / vd2;
+        if (vd2 < 0.3) G.path.shift();
+      }
+      var wob = Math.sin(G.wobble * 2.6) * 0.55;   // 左右画龙
+      var sp2 = G.speed * dt;
+      G.group.position.x += (mvx2 - mvz2 * wob * 0.6) * sp2;
+      G.group.position.z += (mvz2 + mvx2 * wob * 0.6) * sp2;
+      G.group.rotation.y = Math.atan2(dx, dz);
+      G.group.rotation.z = Math.sin(G.wobble * 2.6) * 0.12;   // 身体歪
+      if (dist < 2.6) S.fear += dt * 3;
+      // 碰到有伤害（带冷却，别连环扣）
+      S.ghostTouchT = (S.ghostTouchT || 0) - dt;
+      if (dist < 1.0 && !S.safe && !S.immune && S.ghostTouchT <= 0) {
+        S.ghostTouchT = 5;
+        S.fear = clamp(S.fear + 14, 0, 100);
+        sfx.thump(1.4);
+        flashScreen(0.4);
+        subtitle('它撞到了你。像穿堂而过的冷风，带着一股烧过的味道。', 3.6);
+        dm('touch');
+      }
+    } else if (G.mode === 'crawl') {
+      // spad 攀爬鬼：不攻击。贴墙爬高处，玩家靠近反而爬走
+      G.group.position.y = 1.35 + Math.sin(G.wobble * 0.8) * 0.55;
+      G.group.rotation.x = Math.sin(G.wobble * 1.7) * 0.35;   // 爬行的起伏
+      G.group.rotation.y = Math.atan2(dx, dz);
+      // 靠近就往反方向爬
+      if (dist < 2.4) {
+        G.group.position.x -= (dx / (dist || 1)) * G.speed * 2.2 * dt;
+        G.group.position.z -= (dz / (dist || 1)) * G.speed * 2.2 * dt;
+        S.fear += dt * 2.2;
+      } else {
+        G.group.position.x += G.drift.x * G.speed * 0.6 * dt;
+        G.group.position.z += G.drift.z * G.speed * 0.6 * dt;
+        if (Math.random() < dt * 0.2) G.drift.set(rnd(-1, 1), 0, rnd(-1, 1)).normalize();
+      }
+      var gx2 = G.group.position.x - S.house.off.x, gz2 = G.group.position.z - S.house.off.z;
+      if (!S.grid.walk(Math.floor(gx2), Math.floor(gz2))) {
+        G.group.position.x -= G.drift.x * 0.4;
+        G.group.position.z -= G.drift.z * 0.4;
+        G.drift.set(rnd(-1, 1), 0, rnd(-1, 1)).normalize();
+      }
+      // 光照下若隐若现
+      var op2 = 0.55 + Math.sin(performance.now() / 900) * 0.2;
+      G.mats.forEach(function (m) { m.opacity = op2; m.transparent = true; });
     } else if (G.mode === 'friend') {
       // 温和状态：飘在玩家身边 1.6m 处，不掉恐惧不杀人
       var ax = S.pos.x - dx / (dist || 1) * 1.6;
@@ -1080,8 +1470,44 @@
       if (dist < 4) S.fear += dt * 2.4;
     }
 
-    if (G.t <= 0 && G.mode !== 'friend') {
+    if (G.t <= 0 && G.mode !== 'friend' && G.mode !== 'shamble') {
       G.group.visible = false;
+    }
+  }
+
+  /* chase/hunt 共用的寻路移动 + 碰撞判定（onHit 由调用者决定后果） */
+  function ghostChaseStep(G, dt, dx, dz, dist, onHit) {
+    if (G.tell > 0) G.tell -= dt;
+    G.repath -= dt;
+    if (G.repath <= 0 || !G.path) {
+      G.path = bfsPath(G.group.position.x, G.group.position.z, S.pos.x, S.pos.z);
+      G.repath = 0.32;
+    }
+
+    var mvx, mvz;
+    if (G.path && G.path.length) {
+      var gW = S.grid.W, gOff = S.house.off;
+      var cell = G.path[0];
+      var wxp = (cell % gW) + 0.5 + gOff.x;
+      var wzp = Math.floor(cell / gW) + 0.5 + gOff.z;
+      var vx = wxp - G.group.position.x, vz = wzp - G.group.position.z;
+      var vd = Math.hypot(vx, vz) || 1;
+      mvx = vx / vd; mvz = vz / vd;
+      if (vd < 0.3) G.path.shift();
+    } else {
+      // 走不通（被家具堵住之类）才退回直线，正常情况不会穿墙
+      mvx = dx / (dist || 1);
+      mvz = dz / (dist || 1);
+    }
+
+    if (!S.safe && G.tell <= 0) {
+      var sp = G.speed * dt;
+      G.group.position.x += mvx * sp;
+      G.group.position.z += mvz * sp;
+    }
+    G.group.rotation.y = Math.atan2(dx, dz);
+    if (dist < 1.05 && !S.safe && !S.immune && !S.over && !(S.dying > 0) && !G.caught) {
+      onHit();
     }
   }
 
@@ -1368,6 +1794,7 @@
     flashScreen(0.3);
     toast('电话接通了。你说：人还在里面', 'good');
     subtitle('电话那头安静了两秒，然后说：我们二十分钟到。\n走廊尽头那个影子停住了，慢慢转过来，第一次像是在看一个人，而不是在看猎物。', 7);
+    dm('police');
     if (typeof gtag === 'function') gtag('event', 'xzssy_police', { bg: S.bg.id });
   }
 
@@ -1459,13 +1886,134 @@
     fadeTo(1);
     sfx.drone(true, 0.02);
     setTimeout(function () {
-      var txt = dreamText(onDeathBed);
+      // 梦魇 roll：好梦（仅 light/chase 系）/ 梦中梦（假醒）/ 噩梦（追逐）
+      // S.dreamForce 为外部指定（调试/彩蛋），指定一次后清除
+      S.dream = S.dreamForce || rollDream();
+      S.dreamForce = null;
+      dexMark('dream', S.dream);
+      var txt = dreamText(onDeathBed) + dreamSuffix(S.dream, onDeathBed);
       $('sleep').classList.remove('hidden');
       $('sleepTitle').textContent = onDeathBed ? '第 ' + S.day + ' 夜 · 出事的房间' : '第 ' + S.day + ' 夜 · 就地昏睡';
       $('sleepText').textContent = maskWords(txt);
+      $('sleepNext').textContent =
+        S.dream === 'nightmare' ? '继 续（在梦里）' :
+        S.dream === 'fake' ? '睁 眼' : '睡 醒';
       $('sleepNext').classList.remove('hidden');
       $('hud').classList.add('hidden');
     }, 950);
+  }
+
+  /* 梦类型判定：light/chase 系有资格做好梦；其余多为噩梦；最后一夜安稳收尾 */
+  function rollDream() {
+    if (S.day >= CFG.DAYS) return 'good';
+    var fams = S.bg.families || [];
+    var soft = fams.indexOf('light') >= 0 || fams.indexOf('chase') >= 0;
+    var r = Math.random();
+    if (soft) {
+      if (r < 0.42) return 'good';
+      if (r < 0.62) return 'fake';
+      return 'nightmare';
+    }
+    if (r < 0.3) return 'fake';
+    return 'nightmare';
+  }
+
+  function dreamSuffix(type, onDeathBed) {
+    if (type === 'good') {
+      var soft = (S.bg.families || []).indexOf('chase') >= 0;
+      if (soft) {
+        return '\n\n——\n\n这一觉出乎意料地安静。\n\n梦里你站在一个很干净的房间，什么都没有——没有走廊，没有影子，没有声音。\n\n' +
+          '只有很远的地方有一扇窗，窗外晒着被子。\n\n你在梦里想：原来它们也睡着了。\n\n' +
+          '醒来的时候，心跳慢了很多。\n\n' +
+          '⚠ 温馨提示：如果感到不适，请立刻关闭浏览器。';
+      }
+      return '\n\n——\n\n这一觉居然是安稳的。\n\n梦里没有这栋房子。有一张很旧的木桌，桌上摆着温热的茶，窗外是白天。\n\n' +
+        '有人在你身后说话，声音很轻：「今天不用出门，再睡一会儿吧。」\n\n' +
+        '你居然真的又睡着了。\n\n醒来的时候，紧绷了一晚的那根弦，松了。';
+    }
+    if (type === 'fake') {
+      return '\n\n——\n\n……你猛地睁开眼。\n\n天亮了。窗帘在动。';
+    }
+    return '\n\n——\n\n但这一次，梦里有什么东西也醒了。\n\n它知道你睡了。它知道你现在动不了。\n\n——跑。';
+  }
+
+  /* 梦效果 + 分流：好梦回 san / 假醒过场 / 噩梦追逐 */
+  function onSleepNext() {
+    var d = S.dream;
+    if (d === 'nightmare') { startNightmare(); return; }
+    if (d === 'fake') { runFakeWake(); return; }
+    // 好梦：缓解紧张
+    var soft = (S.bg.families || []).indexOf('chase') >= 0;
+    if (soft) {
+      S.fear = clamp(S.fear - 40, 0, 100);
+      toast('这一觉睡得很好 · 心跳慢下来了', 'good');
+    } else {
+      S.fear = 0;
+      toast('好梦 · 恐惧清零，紧绷松开', 'good');
+    }
+    S.pendingSafe = 20;   // 醒来后 20 秒灵异不触发（nextDay 会重置 safe，交给它落地）
+    nextDay();
+  }
+
+  /* 梦中梦：假醒——先让你以为醒了，再收回 */
+  function runFakeWake() {
+    $('sleep').classList.add('hidden');
+    var fw = $('fakeWake');
+    fw.querySelector('.fw-text').innerHTML =
+      '你醒了。窗帘在动。<br>阳光晒在地板上，闹钟显示 6:47。<br>' +
+      '你甚至觉得松了一口气——今天是第 ' + (S.day + 1) + ' 天了。';
+    fw.classList.remove('hidden');
+    sfx.drip();
+    setTimeout(function () {
+      fw.classList.add('glitch');
+      sfx.sting();
+      sfx.thump(1.6);
+    }, 1900);
+    setTimeout(function () {
+      fw.classList.add('hidden');
+      fw.classList.remove('glitch');
+      S.fear = clamp(S.fear + 15, 0, 100);
+      nextDay();
+      setTimeout(function () {
+        subtitle('……不对。\n窗外的天是黑的。你从来没有醒过。', 5);
+      }, 1200);
+    }, 3050);
+  }
+
+  /* 噩梦：游戏内追逐。撑到时间尽头，或跑回进门的玄关 */
+  function startNightmare() {
+    S.nightmare = true;
+    S.nmT = CFG.NIGHTMARE_TIME;
+    $('sleep').classList.add('hidden');
+    $('hud').classList.remove('hidden');
+    fadeTo(0);
+    S.paused = false;
+    S.nightEnding = false;
+    clock.last = performance.now();
+    // 梦魇鬼：从最远的触发房间出发，几乎和你跑得一样快
+    var far = S.bg.triggers.map(function (r) {
+      var c = roomCenter(r);
+      return { id: r, d: c ? Math.hypot(c.x - S.pos.x, c.z - S.pos.z) : 999 };
+    }).sort(function (a, b) { return b.d - a.d; })[0];
+    spawnSpectre(S.bg, { mode: 'chase', dur: 1e9, room: far ? far.id : S.bg.deathRoom });
+    if (S.ghost) {
+      S.ghost.speed = CFG.RUN * 0.93 * ((CFG.DIFF[S.diff] || CFG.DIFF.normal).ghostMul);
+      S.ghost.tell = 2.4;
+    }
+    subtitle('梦里你还在这个房子里。但它也在。\n跑到你进来的那扇门 —— 或者撑住。', 6);
+    dm('nightmare');
+  }
+
+  function wakeFromNightmare(caught) {
+    S.nightmare = false;
+    S.fear = clamp(S.fear + (caught ? 35 : 10), 0, 100);
+    $('hud').classList.add('hidden');
+    setTimeout(function () {
+      if (S.ghost) S.ghost.group.visible = false;
+      nextDay();
+      if (!caught) toast('你从梦里挣脱了出来', 'good');
+      else toast('你在自己的尖叫声里醒了', 'bad');
+    }, caught ? 1100 : 500);
   }
 
   function dreamText(onDeathBed) {
@@ -1576,7 +2124,9 @@
     S.immune = 0; S.safe = 0;
     S.phoneOpen = false;
     $('phone').classList.add('hidden');
+    radioStop();
     if (S.camMode) toggleCam(false);
+    S.dawnT = 0;   // 清晨渐变重置
     S.power = false; S.tvOn = false; S.pcOn = false;
     S.house.lights.forEach(function (L) {
       L.on = false;
@@ -1593,6 +2143,7 @@
     S.shotToday = {};
     S.cameras = {};
     S.hauntT = rnd(25, 40);
+    if (S.pendingSafe) { S.safe = S.pendingSafe; S.pendingSafe = 0; }   // 好梦的缓冲落地
     S.evT = rnd(6, 12);
 
     $('hud').classList.remove('hidden');
@@ -1601,6 +2152,106 @@
     subtitle('第 ' + S.day + ' 天。你又站在了门口，钥匙还在兜里。', 5);
     requestLock();
     clock.last = performance.now();
+  }
+
+  /* ---------------- 档案室（图鉴收集） ---------------- */
+  function dexLoad() { try { return JSON.parse(localStorage.getItem('xz_dex_v1') || '{}'); } catch (e) { return {}; } }
+  function dexSave(d) { try { localStorage.setItem('xz_dex_v1', JSON.stringify(d)); } catch (e) { } }
+  function dexMark(kind, id) {
+    if (!id) return;
+    var d = dexLoad();
+    d[kind] = d[kind] || {};
+    d[kind][id] = 1;
+    dexSave(d);
+  }
+  function ghostTypeName(t) {
+    return { run: '追逐鬼 · run', jps: '突脸鬼 · jps', spad: '攀爬鬼 · spad', mead: '摇晃鬼 · mead', surprise: '复仇鬼 · surprise' }[t] || '';
+  }
+
+  function openDex() {
+    var d = dexLoad();
+    var bgs = d.bgs || {}, ends = d.endings || {}, dreams = d.dreams || {};
+    var bgCards = XZ.BGS.map(function (b) {
+      var got = bgs[b.id];
+      return '<div class="dex-card' + (got ? ' got' : '') + '">' +
+        '<div class="dc-name">' + (got ? b.ghost : '？？？') + '</div>' +
+        '<div class="dc-sub">' + (got ? b.level + ' · ' + b.title : '未接触') + '</div>' +
+        (got && b.ghostType ? '<div class="dc-type">' + ghostTypeName(b.ghostType) + '</div>' : '') +
+        '</div>';
+    }).join('');
+    var endNames = { revenge: '案子破了', encounter: '四个人', clear: '交付', dead: '失联', quit: '违约', blackout: '昏迷', timeout: '超期' };
+    var endCards = Object.keys(endNames).map(function (k) {
+      var got = ends[k];
+      return '<div class="dex-card' + (got ? ' got' : '') + '"><div class="dc-name">' + (got ? endNames[k] : '？？？') + '</div><div class="dc-sub">' + (got ? '已达成' : '未达成') + '</div></div>';
+    }).join('');
+    var dreamNames = { good: '好梦', fake: '梦中梦', nightmare: '梦魇追逐' };
+    var dreamCards = Object.keys(dreamNames).map(function (k) {
+      var got = dreams[k];
+      return '<div class="dex-card' + (got ? ' got' : '') + '"><div class="dc-name">' + (got ? dreamNames[k] : '？？？') + '</div><div class="dc-sub">' + (got ? '经历过了' : '还没梦到') + '</div></div>';
+    }).join('');
+    var html =
+      '<h3>背景档案 ' + Object.keys(bgs).length + ' / ' + XZ.BGS.length + '</h3><div class="dex-grid">' + bgCards + '</div>' +
+      '<h3>结局 ' + Object.keys(ends).length + ' / 7</h3><div class="dex-grid">' + endCards + '</div>' +
+      '<h3>梦境 ' + Object.keys(dreams).length + ' / 3</h3><div class="dex-grid">' + dreamCards + '</div>';
+    openPanel('档案室 · 收集进度', html);
+  }
+
+  /* ---------------- 公司评价单 + 尾款 ---------------- */
+  function makeReview(kind) {
+    var rate = S.totalTasks;                        // 每局任务上限 6~7
+    var fm = Math.round(S.fearMax);
+    if (kind === 'clear') {
+      if (rate >= 6 && fm < 65) return { g: 'S', t: '表现完美。每个区域都拍到了，人也清醒。你确定只是个试睡员？', pay: 2000 };
+      if (rate >= 5) return { g: 'A', t: '交付质量很高。恐惧峰值有点高，注意休息。尾款足额。', pay: 2000 };
+      return { g: 'B', t: '任务基本完成，但有几处取证缺失。公司表示理解——毕竟只是第一晚的活。', pay: 1600 };
+    }
+    if (kind === 'dead') return { g: 'X', t: '联络中断。您的记录本已由后续人员收回。工资照发——发给谁，就看您自己了。', pay: 0 };
+    if (kind === 'quit') return { g: 'C', t: '中途离场。违约金从定金里扣。下次请提前说明您怕黑。', pay: 200 };
+    if (kind === 'timeout') return { g: 'C', t: '委托期满，关键任务未交付。尾款扣发，另附一句：房子还是那栋房子，您可以再试试。', pay: 600 };
+    return { g: 'C', t: '情况特殊。公司按合同处理，不另附言。', pay: 400 };
+  }
+
+  /* ---------------- 分享卡（canvas 档案图） ---------------- */
+  function drawShareCard() {
+    var e = S.lastEnding || {};
+    var c = document.createElement('canvas');
+    c.width = 720; c.height = 920;
+    var g = c.getContext('2d');
+    g.fillStyle = '#0a0d10'; g.fillRect(0, 0, 720, 920);
+    g.strokeStyle = 'rgba(217,182,118,.4)'; g.lineWidth = 2; g.strokeRect(28, 28, 664, 864);
+    g.fillStyle = '#8b96a1'; g.font = '16px monospace';
+    g.fillText('委托编号 XZ-' + ($('caseNo') ? $('caseNo').textContent : '0000'), 56, 84);
+    g.fillStyle = '#d1463c'; g.font = 'bold 40px monospace';
+    g.fillText('凶宅试睡 · 委托报告', 56, 150);
+    g.fillStyle = '#d9b676'; g.font = '20px monospace';
+    g.fillText('标的物：' + S.map.name, 56, 210);
+    g.fillStyle = '#c2ccd6'; g.font = '17px monospace';
+    g.fillText('背景：' + S.bg.ghost + '（' + S.bg.level + '）' + (S.bg.ghostType ? ' · ' + ghostTypeName(S.bg.ghostType) : ''), 56, 252);
+    g.fillText('结果：' + (e.title || '委托完成'), 56, 302);
+    g.strokeStyle = 'rgba(180,200,220,.25)'; g.beginPath(); g.moveTo(56, 342); g.lineTo(664, 342); g.stroke();
+    g.fillStyle = '#8b96a1'; g.font = '16px monospace';
+    var lines = [
+      '在宅天数：' + S.day + ' / ' + CFG.DAYS,
+      '完成任务：' + S.totalTasks,
+      '照片：' + S.photos.length + ' 张',
+      '恐惧峰值：' + Math.round(S.fearMax) + ' / 100',
+      '难度：' + (CFG.DIFF[S.diff] || CFG.DIFF.normal).name + (S.daily ? ' · 今日委托' : ''),
+      '试睡日期：' + dailyTag()
+    ];
+    lines.forEach(function (t, i) { g.fillText(t, 56, 392 + i * 42); });
+    g.fillStyle = '#5be1a0'; g.font = 'bold 26px monospace';
+    g.fillText('尾款结算：¥' + (S.pay === undefined ? 2000 : S.pay), 56, 690);
+    g.strokeStyle = '#d1463c'; g.lineWidth = 3;
+    g.beginPath(); g.arc(560, 636, 62, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#d1463c'; g.font = 'bold 20px monospace';
+    g.fillText('试睡', 534, 628); g.fillText('合格', 534, 656);
+    g.fillStyle = '#5b656f'; g.font = '14px monospace';
+    g.fillText('凶宅试睡员 · ciallo0721-cmd.top/xzssy/', 56, 856);
+    var a = document.createElement('a');
+    a.download = 'xzssy-report-' + dailyTag() + '.png';
+    a.href = c.toDataURL('image/png');
+    a.click();
+    toast('分享图已保存到下载', 'good');
   }
 
   /* ---------------- 结算 ---------------- */
@@ -1629,6 +2280,18 @@
         };
       }
     }
+    S.lastEnding = e;
+    S.review = makeReview(kind);
+    S.pay = S.review.pay;
+    dexMark('endings', kind);
+    // 每日挑战最佳纪录
+    if (S.daily && kind === 'clear') {
+      try {
+        var bk = 'xz_daily_best_' + dailyTag();
+        var prev = parseInt(localStorage.getItem(bk) || '0', 10);
+        if (S.totalTasks > prev) localStorage.setItem(bk, String(S.totalTasks));
+      } catch (err) { }
+    }
 
     setTimeout(function () {
       $('hud').classList.add('hidden');
@@ -1637,14 +2300,20 @@
       $('ending').classList.remove('hidden');
       $('endKicker').textContent = kind === 'dead' ? '委托终止 · 第 ' + S.day + ' 天' : '委托结束';
       $('endTitle').textContent = e.title;
-      $('endText').textContent = maskWords(e.text);
+      $('endText').textContent = maskWords(e.text) + '\n\n—— 公司评价 · ' + S.review.g + ' 级 ——\n' + maskWords(S.review.t);
       var areas = XZ.areasOf(S.map);
       $('endStats').innerHTML =
         '<span>宅子：<b>' + S.map.name + '</b></span>' +
         '<span>背景：<b>' + S.bg.ghost + ' · ' + S.bg.level + '</b></span>' +
         '<span>在宅天数：<b>' + S.day + ' / ' + CFG.DAYS + '</b></span>' +
         '<span>完成任务：<b>' + S.totalTasks + '</b></span>' +
-        '<span>照片：<b>' + S.photos.length + '</b></span>';
+        '<span>照片：<b>' + S.photos.length + '</b></span>' +
+        '<span>恐惧峰值：<b>' + Math.round(S.fearMax) + '</b></span>' +
+        '<span>尾款：<b>¥' + S.pay + '</b></span>' +
+        (S.daily ? '<span>📅 今日委托 · 最佳 <b>' + (function () {
+          try { return localStorage.getItem('xz_daily_best_' + dailyTag()) || S.totalTasks; } catch (er) { return S.totalTasks; }
+        })() + '</b></span>' : '');
+      // 公司评价短信留在手机里
       if (typeof gtag === 'function') {
         gtag('event', 'xzssy_end', { kind: kind, map: S.map.id, bg: S.bg.id, day: S.day });
       }
@@ -1654,8 +2323,14 @@
   /* ---------------- UI ---------------- */
   function updateHUD() {
     if (!S.map) return;
-    $('dayLabel').textContent = S.debugMode ? ('DEBUG · 第 ' + S.day + ' 天') : ('第 ' + S.day + ' / ' + CFG.DAYS + ' 天');
-    $('clockLabel').textContent = clockText();
+    if (S.nightmare) {
+      $('dayLabel').textContent = '梦 魇';
+      $('clockLabel').textContent = '剩余 ' + Math.max(0, Math.ceil(S.nmT)) + 's';
+    } else {
+      $('dayLabel').textContent = S.debugMode ? ('DEBUG · 第 ' + S.day + ' 天')
+        : (S.daily ? '今日委托 · 第 ' + S.day + ' / ' + CFG.DAYS + ' 天' : ('第 ' + S.day + ' / ' + CFG.DAYS + ' 天'));
+      $('clockLabel').textContent = clockText();
+    }
     var used = Math.min(CFG.BARS, barsUsed());
     var bars = document.querySelectorAll('#barsBox .tbar');
     for (var i = 0; i < bars.length; i++) {
@@ -1828,6 +2503,8 @@
     { id: 'manual', em: '📕', name: '手册' },
     { id: 'tasks',  em: '📋', name: '任务' },
     { id: 'msg',    em: '💬', name: '消息' },
+    { id: 'radio',  em: '📻', name: '收音机' },
+    { id: 'web',    em: '🌐', name: '浏览器' },
     { id: 'set',    em: '⚙️', name: '设置' }
   ];
 
@@ -1872,7 +2549,52 @@
       body.innerHTML =
         '<div class="ph-msg"><b>「公司」</b>记得每个区域都要拍到，尤其是厕所。<i>2 分钟前</i></div>' +
         '<div class="ph-msg"><b>「中介」</b>房子的事随时联系，尾款按合同走。<i>昨天 22:41</i></div>' +
-        '<div class="ph-msg dim"><b>「系统」</b>当前无服务。你忽然想起来，这里确实收不到信号。<i>21:00</i></div>';
+        '<div class="ph-msg dim"><b>「系统」</b>当前无服务。你忽然想起来，这里确实收不到信号。<i>21:00</i></div>' +
+        (S.review ? '<div class="ph-msg rev"><b>「公司 · 委托评价」</b>评级 ' + S.review.g + ' —— ' + maskWords(S.review.t) + '<i>尾款 ¥' + S.pay + '</i></div>' : '');
+    } else if (app === 'radio') {
+      // 收音机：三个台
+      var chName = { ch1: 'FM 96.2 城市夜话（音乐）', ch2: 'AM 882 静电', ch3: 'FM 0.0 深夜台' };
+      body.innerHTML =
+        '<div class="ph-note">信号只有一格，但收音机收得到一些……别的东西。</div>' +
+        ['ch1', 'ch2', 'ch3'].map(function (ch) {
+          return '<button class="ph-big' + (S.radioCh === ch ? ' on' : '') + '" data-radio="' + ch + '">' +
+            chName[ch] + (S.radioCh === ch ? ' · 播放中' : '') + '</button>';
+        }).join('') +
+        '<button class="ph-big" id="radioOff">关闭收音机</button>';
+      body.querySelectorAll('[data-radio]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          radioPlay(btn.getAttribute('data-radio'));
+          renderPhone('radio');
+        });
+      });
+      $('radioOff').addEventListener('click', function () {
+        radioStop();
+        renderPhone('radio');
+      });
+    } else if (app === 'web') {
+      // 断网浏览器彩蛋
+      var errPool = [
+        'ERR_NAME_NOT_RESOLVED —— 这个域名不存在。也可能存在，只是不在你这一侧。',
+        'DNS_PROBE_FINISHED_NO_INTERNET —— 名字解析失败。这里连「名字」都收不到。',
+        '检测到 6 台设备接入同一热点。你是一个人来的。',
+        '连接超时。对端地址：1920.1885.0.1。',
+        '证书无效。签发者：本屋。',
+        '页面加载了 04:04:04 秒后中断。'
+      ];
+      var tries = S.webTries || 0;
+      body.innerHTML =
+        '<div class="ph-web-url">home.ciallo.work</div>' +
+        '<div class="ph-web-404">404</div>' +
+        '<div class="ph-note">' + (tries === 0 ? '无法连接到服务器。'
+          : tries < 5 ? maskWords(errPool[Math.min(tries - 1, errPool.length - 1)])
+          : '信号源追踪完成：1920.1885.0.1<br>——那是一台时光机的出厂编号。<br>它迟到了 36 年，还没到。<br><br>（再点也没有了。断网很彻底。）') + '</div>' +
+        (tries < 5 ? '<button class="ph-big" id="webRetry">重试连接</button>' : '');
+      var wr = $('webRetry');
+      if (wr) wr.addEventListener('click', function () {
+        S.webTries = tries + 1;
+        sfx.buzz(0.2);
+        renderPhone('web');
+      });
     } else if (app === 'tasks') {
       body.innerHTML = '<div class="ph-tasks">' + S.today.map(function (id) {
         var t = XZ.TASKS.filter(function (q) { return q.id === id; })[0];
@@ -1896,6 +2618,21 @@
         togglePhone(false);
         endRun('quit');
       });
+    } else if (app === 'cam') {
+      // 相机控制页：开取景器 / 夜视开关
+      body.innerHTML =
+        '<button class="ph-big" id="phCamOpen">' + (S.camMode ? '取景器已开启' : '📷 开启取景器') + '</button>' +
+        '<button class="ph-big nv' + (S.nightVision ? ' on' : '') + '" id="phNvToggle">🌃 夜视' + (S.nightVision ? '（开）' : '（关）') + '</button>' +
+        '<div class="ph-note">夜视：黑暗里看得清，但它也更容易注意到你（事件更频繁）。</div>';
+      $('phCamOpen').addEventListener('click', function () {
+        togglePhone(false);
+        toggleCam(true);
+        if (S.nightVision) $('vfInfo').textContent = '夜视中 · 它更容易注意到你 · N 键关闭';
+      });
+      $('phNvToggle').addEventListener('click', function () {
+        toggleNightVision();
+        renderPhone('cam');
+      });
     } else if (app === 'torch') {
       body.innerHTML = '<div class="ph-note">' + (S.torch ? '手电筒开启中。' : '手电筒已关闭。') + '点上面的图标切换。</div>';
     }
@@ -1914,6 +2651,7 @@
       else if (id === 'cam') { togglePhone(false); toggleCam(true); }
       else if (id === 'album') { togglePhone(false); openAlbum(); }
       else if (id === 'manual') { togglePhone(false); openManual(); }
+      else if (id === 'cam') { renderPhone('cam'); }
       else if (id === 'police') { /* 按住 2 秒由 pointerdown 处理 */ }
       else renderPhone(id);
     });
@@ -1962,6 +2700,29 @@
     openPanel('取证相册 · ' + S.photos.length + ' 张', html);
   }
 
+  /* ---------------- 收音机 ---------------- */
+  function radioPlay(ch) {
+    sfx.radio(ch);
+    S.radioCh = ch;
+    if (ch === 'ch3') {
+      // 深夜台：一次性灵异事件
+      S.fear = clamp(S.fear + 6, 0, 100);
+      subtitle(pick([
+        '深夜台在念寻人启事：「……最后一次出现是在梧桐巷，特征：粉色的外套。」',
+        '「……如有知情者，请联系——」它念到一半，换了一首很旧的歌。',
+        '深夜台只有杂音。杂音里有人在数数。数到某个年龄就停了。'
+      ]), 5);
+      dm('radio', '深夜台别听！！');
+    } else {
+      toast(ch === 'ch1' ? '收音机：FM 96.2 城市夜话' : '收音机：AM 882（全是静电）');
+    }
+  }
+  function radioStop() {
+    sfx.radioOff();
+    S.radioCh = null;
+    toast('收音机关了');
+  }
+
   function setPause(on) {
     S.paused = on;
     $('pause').classList.toggle('hidden', !on);
@@ -1990,6 +2751,31 @@
     });
     var si = $('strIntro');
     if (si) si.checked = !!S.streamer;
+    // 难度选择 + 今日委托（简报页元素开局前就要能点）
+    document.querySelectorAll('#diffChips input').forEach(function (r) {
+      r.checked = (r.value === S.diff);
+      if (!r.__diffBound) {
+        r.__diffBound = 1;
+        r.addEventListener('change', function (e) {
+          S.diff = e.target.value;
+          try { localStorage.setItem('xz_diff', S.diff); } catch (er) { }
+          toast('难度：' + (CFG.DIFF[S.diff] || CFG.DIFF.normal).name + '（下一局生效）', 'good');
+        });
+      }
+    });
+    var db = $('dailyBtn');
+    if (db) {
+      db.textContent = S.daily ? '📅 今日委托中' : '📅 今日委托';
+      if (!db.__dailyBound) {
+        db.__dailyBound = 1;
+        db.addEventListener('click', function () {
+          var u = new URL(location.href);
+          if (S.daily) u.searchParams.delete('daily');
+          else u.searchParams.set('daily', '1');
+          location.href = u.toString();
+        });
+      }
+    }
     $('startBtn').addEventListener('click', function () {
       if (S.started) return;
       startRun();
@@ -1998,5 +2784,17 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  /* 调试接口（控制台/自动化测试用） */
+  window.__xzAPI = {
+    haunt: haunt, spawnSpectre: spawnSpectre, jumpscare: jumpscare,
+    startNightmare: startNightmare, wakeFromNightmare: wakeFromNightmare,
+    endNight: endNight, onSleepNext: onSleepNext, runFakeWake: runFakeWake,
+    setDream: function (t) { S.dreamForce = t; S.dream = t; },
+    radioPlay: radioPlay, radioStop: radioStop,
+    toggleNightVision: toggleNightVision, openDex: openDex,
+    drawShareCard: drawShareCard, dm: dm,
+    getDawn: function () { return S.dawnT || 0; }
+  };
 
 })();

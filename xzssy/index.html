@@ -60,6 +60,7 @@
   <div id="prompt" class="hidden"><b>E</b><span></span></div>
   <div id="toast"></div>
   <div id="subtitle"></div>
+  <div id="danmaku"></div>
 
   <div id="hotbar"></div>
 
@@ -91,6 +92,12 @@
 <div id="grain"></div>
 <div id="fade"></div>
 
+<!-- 梦中梦 · 假醒 -->
+<div id="fakeWake" class="hidden">
+  <div class="fw-time">6:47</div>
+  <div class="fw-text"></div>
+</div>
+
 <!-- ============ 开场 / 简报 ============ -->
 <div id="intro">
   <div class="intro-inner">
@@ -120,13 +127,19 @@
         <ul id="introItems" class="mini-list item-list"></ul>
       </details>
       <div class="intro-ctas">
+        <div class="diff-chips" id="diffChips">
+          <label><input type="radio" name="xzdiff" value="intern"><span>实习</span></label>
+          <label><input type="radio" name="xzdiff" value="normal"><span>正式</span></label>
+          <label><input type="radio" name="xzdiff" value="senior"><span>资深</span></label>
+          <button type="button" id="dailyBtn" title="每天固定一栋房子一个故事，全网同款">📅 今日委托</button>
+        </div>
         <label class="str-toggle" title="敏感词自动替换成 ❤💥🔴，方便直接开播">
           <input type="checkbox" id="strIntro">
           <span>主播模式</span>
         </label>
         <button id="startBtn">签 字 · 入 住</button>
       </div>
-      <div class="intro-tip">WASD 移动 · 鼠标看 · E 交互 · F 手电 · C 相机 · Q 手机（包万物）</div>
+      <div class="intro-tip">WASD 移动 · 鼠标看 · E 交互 · F 手电 · C 相机（N 夜视）· Q 手机（包万物）</div>
     </div>
   </div>
 </div>
@@ -149,6 +162,7 @@
     <div id="endStats"></div>
     <div class="end-btns">
       <button id="againBtn">再接一单</button>
+      <button id="shareBtn">生成分享图</button>
       <a href="../" class="end-link">回主站</a>
     </div>
   </div>
@@ -168,10 +182,13 @@
     <div class="pause-rows">
       <button id="resumeBtn">继续（Esc）</button>
       <button id="manualBtn2">培训手册（H）</button>
+      <button id="dexBtn2">档案室（收集进度）</button>
       <button id="quitBtn">放弃委托</button>
     </div>
     <div class="pause-tip"><label class="str-toggle" title="敏感词自动替换成 ❤💥🔴"><input type="checkbox" id="strPause"><span>主播模式（敏感词→❤💥🔴）</span></label></div>
     <div class="pause-tip">灵敏度 <input id="sensRange" type="range" min="0.4" max="2.4" step="0.1" value="1"></div>
+    <div class="pause-tip">音效 <input id="volRange" type="range" min="0" max="1" step="0.05" value="1"></div>
+    <div class="pause-tip">环境音 <input id="ambRange" type="range" min="0" max="1" step="0.05" value="0.55"></div>
     <div class="pause-tip dim">♡ 这游戏是我一个人做的 · 玩得开心的话 <a href="../Tipping/" target="_blank" rel="noopener">请我喝杯奶茶</a> · <a href="../" target="_blank" rel="noopener">回主站逛逛</a></div>
   </div>
 </div>

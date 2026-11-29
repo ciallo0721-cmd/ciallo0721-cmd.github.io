@@ -7,6 +7,9 @@ window.XZ = window.XZ || {};
   'use strict';
 
   var ctx = null, master = null, noiseBuf = null, droneNodes = null, muted = false;
+  var sfxVol = 1, ambVol = 0.55, ambNodes = null, radioNodes = null, radioTimer = null;
+
+  function masterLevel() { return muted ? 0 : 0.85 * sfxVol; }
 
   function ensure() {
     if (ctx) {
@@ -17,7 +20,7 @@ window.XZ = window.XZ || {};
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = muted ? 0 : 0.85;
+    master.gain.value = masterLevel();
     master.connect(ctx.destination);
 
     // 2 秒白噪声缓存
@@ -69,10 +72,90 @@ window.XZ = window.XZ || {};
 
     mute: function (m) {
       muted = m;
-      if (master) master.gain.value = m ? 0 : 0.85;
+      if (master) master.gain.value = masterLevel();
       if (droneNodes) droneNodes.gain.gain.value = m ? 0 : 0.05;
     },
     isMuted: function () { return muted; },
+
+    /* 音效总音量 0..1（环境音走独立音量） */
+    setVol: function (v) {
+      sfxVol = Math.max(0, Math.min(1, v));
+      if (master && !muted) master.gain.value = masterLevel();
+    },
+    getVol: function () { return sfxVol; },
+
+    /* 环境底噪：屋子自己的呼吸（风声+电流嗡嗡的混合） */
+    amb: function (on) {
+      if (!ensure()) return;
+      if (on) {
+        if (ambNodes) return;
+        var src = ctx.createBufferSource();
+        src.buffer = noiseBuf; src.loop = true;
+        var f = ctx.createBiquadFilter();
+        f.type = 'lowpass'; f.frequency.value = 220; f.Q.value = 0.8;
+        var hum = ctx.createOscillator(); hum.type = 'sine'; hum.frequency.value = 98;
+        var humG = ctx.createGain(); humG.gain.value = 0.012;
+        var g = ctx.createGain();
+        g.gain.value = 0.001;
+        src.connect(f); f.connect(g);
+        hum.connect(humG); humG.connect(g);
+        g.connect(master);
+        src.start(); hum.start();
+        ambNodes = { gain: g, src: src, hum: hum, humG: humG };
+        this.ambLevel(0.4);
+      } else if (ambNodes) {
+        try { ambNodes.src.stop(); ambNodes.hum.stop(); } catch (e) { }
+        ambNodes = null;
+      }
+    },
+    /* intensity 0..1（随恐惧升高） */
+    ambLevel: function (x) {
+      if (!ambNodes) return;
+      x = Math.max(0, Math.min(1, x));
+      ambNodes.gain.gain.value = 0.012 + x * 0.05 * ambVol;
+      ambNodes.humG.gain.value = 0.006 + x * 0.02;
+    },
+    setAmbVol: function (v) {
+      ambVol = Math.max(0, Math.min(1, v));
+    },
+    getAmbVol: function () { return ambVol; },
+
+    /* 收音机：ch1 合成旋律 / ch2 静电 / ch3 深夜台（只在手机里念文案，不循环） */
+    radio: function (ch) {
+      if (!ensure()) return;
+      this.radioOff();
+      if (ch === 'ch1') {
+        var notes = [392, 440, 523, 440, 392, 349, 330, 349];
+        var i = 0;
+        var step = function () {
+          tone(notes[i % notes.length], 0.5, 0.045, 'triangle');
+          i++;
+          radioTimer = setTimeout(step, 520);
+        };
+        step();
+        radioNodes = { timer: true };
+      } else if (ch === 'ch2') {
+        var src = ctx.createBufferSource();
+        src.buffer = noiseBuf; src.loop = true;
+        var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 2.4;
+        var g = ctx.createGain(); g.gain.value = 0.05;
+        src.connect(f); f.connect(g); g.connect(master);
+        src.start();
+        radioNodes = { src: src };
+      } else if (ch === 'ch3') {
+        tone(660, 0.5, 0.05, 'sine');
+        setTimeout(function () { tone(590, 0.5, 0.05, 'sine'); }, 500);
+        noise(2.4, 0.03, 'bandpass', 1500, 6);
+        radioNodes = null;
+      }
+    },
+    radioOff: function () {
+      if (radioTimer) { clearTimeout(radioTimer); radioTimer = null; }
+      if (radioNodes && radioNodes.src) {
+        try { radioNodes.src.stop(); } catch (e) { }
+      }
+      radioNodes = null;
+    },
 
     /* 环境低频嗡鸣（持续） */
     drone: function (on, level) {
