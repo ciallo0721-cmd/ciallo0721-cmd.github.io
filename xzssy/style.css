@@ -397,3 +397,27 @@ details summary{cursor:pointer;color:var(--amber);letter-spacing:.1em;font-size:
 
 #loading{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
   background:#07090b;color:var(--dimmer);font-size:12px;letter-spacing:.28em}
+
+/* ---- 外挂菜单（调试） ---- */
+#dbgMenuBtn{position:fixed;right:10px;bottom:10px;z-index:9999;width:34px;height:34px;border-radius:8px;
+  background:#0b0f14;color:#9fe8b0;border:1px solid #2b3a2e;cursor:pointer;font-size:15px;opacity:.4}
+#dbgMenuBtn:hover{opacity:1}
+#dbgMenu{position:fixed;top:40px;right:14px;z-index:9999;width:262px;display:none;
+  background:#0d1218;border:1px solid #3a4f60;border-radius:8px;overflow:hidden;
+  box-shadow:0 14px 44px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.6)}
+#dbgMenu.open{display:block}
+.dbg-title{display:flex;align-items:center;justify-content:space-between;cursor:grab;
+  background:linear-gradient(#1d2a36,#14202a);border-bottom:1px solid #3a4f60;padding:6px 8px 6px 12px;
+  user-select:none}
+.dbg-title:active{cursor:grabbing}
+.dbg-tname{font:11px/1 ui-monospace,Consolas,monospace;color:#9fe8b0;letter-spacing:.08em}
+.dbg-close{background:none;border:none;color:#8899aa;cursor:pointer;font-size:14px;padding:0 2px}
+.dbg-close:hover{color:#ff7a7a}
+.dbg-body{padding:8px 12px 12px;font:12px/1.5 ui-monospace,Consolas,monospace;color:#cfe8d8}
+#dbgMenu .dbg-lab{margin:8px 0 4px;font-size:10px;color:#7fae90;letter-spacing:.2em}
+#dbgMenu .dbg-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+#dbgMenu button{background:#12202a;color:#bfe6c8;border:1px solid #2c4152;border-radius:6px;
+  padding:4px 2px;font:inherit;cursor:pointer}
+#dbgMenu button:hover{background:#1c3444;border-color:#4a6a80}
+#dbgMenu select{width:100%;background:#12202a;color:#cfe8d8;border:1px solid #2c4152;border-radius:6px;
+  padding:3px 4px;font:inherit;margin-bottom:4px}

@@ -301,6 +301,7 @@
 
     var house = XZ.buildHouse(scene, S.map, S.grid, { maxLight: CFG.MAXLIGHT });
     S.house = house;
+    clearNPCs();
 
     S.hasTV = house.interact.some(function (i) { return i.kind === 'tv'; });
     S.hasPC = house.interact.some(function (i) { return i.kind === 'pc'; });
@@ -476,6 +477,7 @@
 
   function requestLock(tries) {
     if (touchMode) return;                    // 触屏模式不要指针锁定
+    if (S.dbgOpen) return;                    // 外挂菜单开着时不抢锁（不然 520ms 重试链把锁偷回去）
     tries = tries || 0;
     try {
       if (document.pointerLockElement === renderer.domElement) { locked = true; return; }
@@ -793,6 +795,7 @@
     updateFear(dt);
     updateEvents(dt);
     updateGhost(dt);
+    updateNPCs(dt);
     updatePrompt();
     updateRoomTag(dt);
     adaptive(dt);
@@ -1253,7 +1256,73 @@
     G.eyeMat.color.setHex(bg.color);
     G.group.visible = true;
     G.group.scale.set(1, 1, 1);
-    G.group.rotation.y = Math.atan2(S.pos.x - G.group.position.x, S.pos.z - G.group.position.z);
+    G.group.rotation.y = Math.atan2(-(S.pos.x - G.group.position.x), -(S.pos.z - G.group.position.z));
+  }
+
+  /* ---------------- NPC（人类皮肤）：相遇线专用，独立于鬼影槽 ----------------
+     关键区别：人是 Lambert 材质，要靠灯光/手电才看得清；鬼是 Basic 黑块+发光眼，黑暗里也在。
+     于是「分不清谁是鬼谁是人」变成真的要开手电确认喵。 */
+  var NPC_SKINS = {
+    azhe: { body: 0x3d6e9e, head: 0xd9b18c, eye: 0x14161a, extra: 'bag' },
+    prev: { body: 0x3a4048, head: 0xd9b18c, eye: 0x14161a, extra: 'badge' }
+  };
+  function spawnNPC(kind, roomId) {
+    var sk = NPC_SKINS[kind] || NPC_SKINS.azhe;
+    var g = new THREE.Group();
+    var body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.34, 1.42, 9),
+      new THREE.MeshLambertMaterial({ color: sk.body })
+    );
+    body.position.y = 0.72;
+    g.add(body);
+    var head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.165, 9, 7),
+      new THREE.MeshLambertMaterial({ color: sk.head })
+    );
+    head.position.y = 1.58;
+    g.add(head);
+    [-0.062, 0.062].forEach(function (x) {
+      var e = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 5),
+        new THREE.MeshBasicMaterial({ color: sk.eye }));
+      e.position.set(x, 1.60, -0.145);
+      g.add(e);
+    });
+    if (sk.extra === 'bag') {          // 阿哲：双肩包（背面 +z）
+      var bag = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.44, 0.16),
+        new THREE.MeshLambertMaterial({ color: 0x2a4d78 }));
+      bag.position.set(0, 1.02, 0.28);
+      g.add(bag);
+    } else if (sk.extra === 'badge') { // 上一任：胸前工牌
+      var bd = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.12, 0.03),
+        new THREE.MeshLambertMaterial({ color: 0xe8e4d8 }));
+      bd.position.set(0.09, 1.12, -0.24);
+      g.add(bd);
+    }
+    var c = roomCenter(roomId) || roomCenter('living');
+    g.position.set(c.x + rnd(-0.8, 0.8), 0, c.z + rnd(-0.8, 0.8));
+    g.rotation.y = Math.atan2(-(S.pos.x - g.position.x), -(S.pos.z - g.position.z));
+    scene.add(g);
+    if (!S.npcs) S.npcs = [];
+    S.npcs.push({ group: g, kind: kind, t: 0 });
+    return g;
+  }
+  function updateNPCs(dt) {
+    if (!S.npcs || !S.npcs.length) return;
+    for (var i = 0; i < S.npcs.length; i++) {
+      var N = S.npcs[i];
+      N.t += dt;
+      var dx = S.pos.x - N.group.position.x;
+      var dz = S.pos.z - N.group.position.z;
+      // 人会转头看你（慢），稳稳站着——飘来飘去的是鬼
+      var want = Math.atan2(-dx, -dz);
+      N.group.rotation.y += (want - N.group.rotation.y) * Math.min(1, dt * 1.4);
+      N.group.position.y = Math.sin(N.t * 2.1) * 0.012;
+    }
+  }
+  function clearNPCs() {
+    if (!S.npcs) return;
+    S.npcs.forEach(function (N) { scene.remove(N.group); });
+    S.npcs = [];
   }
 
   /* 突脸杀：鬼怼到面前，恐惧暴涨，然后消失（不死，恐惧顶了自然昏厥） */
@@ -1263,7 +1332,7 @@
       // 怼脸：贴到玩家眼前 0.65m，脸对着你
       var dir = new THREE.Vector3(-Math.sin(S.yaw), 0, -Math.cos(S.yaw));
       G.group.position.set(S.pos.x + dir.x * 0.65, 0, S.pos.z + dir.z * 0.65);
-      G.group.rotation.y = Math.atan2(S.pos.x - G.group.position.x, S.pos.z - G.group.position.z);
+      G.group.rotation.y = Math.atan2(-(S.pos.x - G.group.position.x), -(S.pos.z - G.group.position.z));
       G.mats.forEach(function (m) { m.opacity = 1; m.transparent = false; });
       G.group.scale.set(1.25, 1.18, 1.25);
       var gt2 = S.bg.ghostType;
@@ -1364,7 +1433,7 @@
       if (!S.grid.walk(Math.floor(gx), Math.floor(gz)) || Math.random() < dt * 0.25) {
         G.drift.set(rnd(-1, 1), 0, rnd(-1, 1)).normalize();
       }
-      G.group.rotation.y = Math.atan2(dx, dz);
+      G.group.rotation.y = Math.atan2(-dx, -dz);
       if (dist < 3) S.fear += dt * 2.2;
       if (dist < 0.92 && !S.safe && !S.immune && !S.over) jumpscare();
     } else if (G.mode === 'shamble') {
@@ -1416,7 +1485,7 @@
       var sp2 = G.speed * dt;
       G.group.position.x += (mvx2 - mvz2 * wob * 0.6) * sp2;
       G.group.position.z += (mvz2 + mvx2 * wob * 0.6) * sp2;
-      G.group.rotation.y = Math.atan2(dx, dz);
+      G.group.rotation.y = Math.atan2(-dx, -dz);
       G.group.rotation.z = Math.sin(G.wobble * 2.6) * 0.12;   // 身体歪
       if (dist < 2.6) S.fear += dt * 3;
       // 碰到有伤害（带冷却，别连环扣）
@@ -1433,7 +1502,7 @@
       // spad 攀爬鬼：不攻击。贴墙爬高处，玩家靠近反而爬走
       G.group.position.y = 1.35 + Math.sin(G.wobble * 0.8) * 0.55;
       G.group.rotation.x = Math.sin(G.wobble * 1.7) * 0.35;   // 爬行的起伏
-      G.group.rotation.y = Math.atan2(dx, dz);
+      G.group.rotation.y = Math.atan2(-dx, -dz);
       // 靠近就往反方向爬
       if (dist < 2.4) {
         G.group.position.x -= (dx / (dist || 1)) * G.speed * 2.2 * dt;
@@ -1459,14 +1528,14 @@
       var az = S.pos.z - dz / (dist || 1) * 1.6;
       G.group.position.x += (ax - G.group.position.x) * Math.min(1, dt * 0.9);
       G.group.position.z += (az - G.group.position.z) * Math.min(1, dt * 0.9);
-      G.group.rotation.y = Math.atan2(dx, dz);
+      G.group.rotation.y = Math.atan2(-dx, -dz);
       if (G.t < 3) G.t = 3;           // friend 不自己消失
     } else if (G.mode === 'walk') {
       G.group.position.x += Math.sin(G.t * 1.4) * 0.18 * dt * 6;
       G.group.position.z += G.speed * dt * 0.55;
     } else {
       // stare：慢慢转向玩家
-      G.group.rotation.y += (Math.atan2(dx, dz) - G.group.rotation.y) * Math.min(1, dt * 0.9);
+      G.group.rotation.y += (Math.atan2(-dx, -dz) - G.group.rotation.y) * Math.min(1, dt * 0.9);
       if (dist < 4) S.fear += dt * 2.4;
     }
 
@@ -1505,7 +1574,7 @@
       G.group.position.x += mvx * sp;
       G.group.position.z += mvz * sp;
     }
-    G.group.rotation.y = Math.atan2(dx, dz);
+    G.group.rotation.y = Math.atan2(-dx, -dz);
     if (dist < 1.05 && !S.safe && !S.immune && !S.over && !(S.dying > 0) && !G.caught) {
       onHit();
     }
@@ -1771,11 +1840,11 @@
         S.encT = 1e9;
         S.encStage++;
         if (S.encStage === 1) {
-          spawnSpectre(S.bg, { mode: 'friend', dur: 1e9 });
-          subtitle('客厅沙发上坐着一个背双肩包的人。他先开口："你也是来看房的？"\n他说他叫阿哲，大四，上个月刚签的合同，中介一个字没提过这里死过人。', 9);
+          spawnNPC('azhe', 'living');
+          subtitle('客厅沙发上坐着一个背双肩包的人。他先开口："你也是来看房的？"\n他说他叫阿哲，大四，上个月刚签的合同，中介一个字没提过这里死过人。\n（人是靠灯才看得见的。黑暗里还亮着的，你自己想想是什么。）', 10);
           toast('阿哲（大学生）加入了这栋房子', 'good');
         } else {
-          spawnSpectre(S.bg, { mode: 'friend', dur: 1e9 });
+          spawnNPC('prev', 'hall');
           subtitle('走廊里多了一个人。提着公文包，胸牌上写着和你一样的公司名。\n"……第七天早上我锁门走了。你也是来交报告的？"', 9);
           toast('上一任试睡员找到了（他还不知道自己死了）', 'good');
         }
@@ -2739,6 +2808,7 @@
       $('loading').textContent = 'three.js 加载失败，刷新试试';
       return;
     }
+    initDebug();
     rollRun();
     renderIntro();
     // 主播模式开关（简报页 + 暂停菜单，元素一直都在，boot 时就绑）
@@ -2786,6 +2856,173 @@
   else boot();
 
   /* 调试接口（控制台/自动化测试用） */
+  /* ---------------- 外挂菜单（调试面板）----------------
+     反引号 ` 或右下角 🛠 开关。全局可用（简报页也能换建筑）。 */
+  var DBG_GHOSTS = { jps: 'lurk', run: 'chase', spad: 'crawl', mead: 'shamble', surprise: 'hunt' };
+  function dbgNeedRun() {
+    if (!S.house) { toast('先进一局再玩这个', ''); return false; }
+    return true;
+  }
+  function dbgJump(dream) {
+    if (!dbgNeedRun()) return;
+    S.dreamForce = dream;
+    endNight(true);
+    toast('强制梦境：' + dream + '（点「睡下一晚」进入）', 'good');
+  }
+  function initDebug() {
+    if ($('dbgMenu')) return;
+    var d = document.createElement('div');
+    d.id = 'dbgMenu';
+    d.innerHTML =
+      '<div class="dbg-title" id="dbgTitleBar"><span class="dbg-tname">⛧ 外挂控制台.exe</span>' +
+      '<button class="dbg-close" id="dbgMenuClose">✕</button></div>' +
+      '<div class="dbg-body">' +
+      '<div class="dbg-lab">鬼（` 开关本窗口）</div><div class="dbg-grid">' +
+      '<button data-act="haunt">随机刷鬼</button>' +
+      '<button data-act="g-jps">jps突脸</button>' +
+      '<button data-act="g-run">run追逐</button>' +
+      '<button data-act="g-spad">spad攀爬</button>' +
+      '<button data-act="g-mead">mead摇晃</button>' +
+      '<button data-act="g-surprise">surprise</button>' +
+      '<button data-act="noGhost">去掉鬼</button>' +
+      '<button data-act="jump">突脸测试</button>' +
+      '</div>' +
+      '<div class="dbg-lab">NPC</div><div class="dbg-grid">' +
+      '<button data-act="npc-azhe">阿哲</button>' +
+      '<button data-act="npc-prev">上一任</button>' +
+      '<button data-act="npc-clear">清除NPC</button>' +
+      '</div>' +
+      '<div class="dbg-lab">梦境</div><div class="dbg-grid">' +
+      '<button data-act="d-good">好梦</button>' +
+      '<button data-act="d-fake">假醒</button>' +
+      '<button data-act="d-nightmare">噩梦</button>' +
+      '<button data-act="skipNight">跳过今晚</button>' +
+      '</div>' +
+      '<div class="dbg-lab">状态</div><div class="dbg-grid">' +
+      '<button data-act="fearUp">恐惧+30</button>' +
+      '<button data-act="fear0">恐惧清零</button>' +
+      '<button data-act="safe">安全+20</button>' +
+      '<button data-act="timeSkip">快进1小时</button>' +
+      '</div>' +
+      '<div class="dbg-lab">换建筑（重载）</div>' +
+      '<select id="dbgMap"></select>' +
+      '<select id="dbgBg"></select>' +
+      '<button data-act="rebuild" style="width:100%;margin-top:4px">⟳ 载入所选</button>' +
+      '<div class="dbg-lab">杂项</div><div class="dbg-grid">' +
+      '<button data-act="dm">弹幕</button>' +
+      '<button data-act="radio">深夜电台</button>' +
+      '<button data-act="nv">夜视</button>' +
+      '<button data-act="dex">图鉴</button>' +
+      '<button data-act="card">分享卡</button>' +
+      '<button data-act="dawn">清晨快进</button>' +
+      '</div>';
+    document.body.appendChild(d);
+    var btn = document.createElement('button');
+    btn.id = 'dbgMenuBtn';
+    btn.textContent = '🛠';
+    btn.title = '外挂菜单（` 键）';
+    document.body.appendChild(btn);
+
+    // 下拉框：地图 + 背景
+    var ms = $('dbgMap'), bs = $('dbgBg');
+    XZ.MAPS.forEach(function (m) {
+      var o = document.createElement('option');
+      o.value = m.id; o.textContent = m.id + (m.name ? ' · ' + m.name : '');
+      ms.appendChild(o);
+    });
+    XZ.BGS.forEach(function (b) {
+      var o = document.createElement('option');
+      o.value = b.id; o.textContent = b.id + ' · ' + (b.title || '').slice(0, 14);
+      bs.appendChild(o);
+    });
+    ms.value = S.map ? S.map.id : ms.value;
+    bs.value = S.bg ? S.bg.id : bs.value;
+
+    function toggle() {
+      var open = !d.classList.contains('open');
+      d.classList.toggle('open', open);
+      S.dbgOpen = open;
+      if (open) {
+        // 解除指针锁定，否则鼠标事件全打在画布上，按钮点不动（同手机 UI 的坑）
+        if (document.pointerLockElement) document.exitPointerLock();
+      } else if (S.run && !S.paused && !S.over) {
+        requestLock();
+      }
+    }
+    // 标题栏拖拽（像窗口一样拖走）
+    var tb = $('dbgTitleBar');
+    tb.addEventListener('pointerdown', function (e) {
+      if (e.target.id === 'dbgMenuClose') return;
+      var sx = e.clientX - d.offsetLeft, sy = e.clientY - d.offsetTop;
+      function mv(ev) {
+        d.style.left = clamp(ev.clientX - sx, 0, window.innerWidth - 80) + 'px';
+        d.style.top = clamp(ev.clientY - sy, 0, window.innerHeight - 40) + 'px';
+        d.style.right = 'auto';
+      }
+      function up() {
+        document.removeEventListener('pointermove', mv);
+        document.removeEventListener('pointerup', up);
+      }
+      document.addEventListener('pointermove', mv);
+      document.addEventListener('pointerup', up);
+      e.preventDefault();
+    });
+    btn.addEventListener('click', toggle);
+    $('dbgMenuClose').addEventListener('click', toggle);
+    document.addEventListener('keydown', function (e) {
+      if (e.code === 'Backquote') { e.preventDefault(); toggle(); }
+    });
+
+    d.addEventListener('click', function (e) {
+      var act = e.target.getAttribute && e.target.getAttribute('data-act');
+      if (!act) return;
+      if (act !== 'rebuild' && act !== 'dawn' && !dbgNeedRun() && act.indexOf('npc') !== 0 && act !== 'dex' && act !== 'card') return;
+      switch (act) {
+        case 'haunt': haunt(); break;
+        case 'noGhost':
+          if (S.ghost) { S.ghost.group.visible = false; S.ghost.t = 0; toast('鬼已收走', 'good'); }
+          break;
+        case 'jump': jumpscare('debug'); break;
+        case 'npc-azhe': spawnNPC('azhe', 'living'); toast('阿哲来了', 'good'); break;
+        case 'npc-prev': spawnNPC('prev', 'hall'); toast('上一任来了', 'good'); break;
+        case 'npc-clear': clearNPCs(); toast('NPC 清空', 'good'); break;
+        case 'd-good': dbgJump('good'); break;
+        case 'd-fake': dbgJump('fake'); break;
+        case 'd-nightmare': dbgJump('nightmare'); break;
+        case 'skipNight':
+          S.ghost && (S.ghost.group.visible = false);
+          nextDay(); toast('时间跳跃：第 ' + S.day + ' 天', 'good');
+          break;
+        case 'fearUp': S.fear = clamp(S.fear + 30, 0, 100); break;
+        case 'fear0': S.fear = 0; break;
+        case 'safe': S.safe = (S.safe || 0) + 20; toast('安全时长 +20', 'good'); break;
+        case 'timeSkip': S.t += 3600; break;
+        case 'rebuild': {
+          var u = new URL(location.href);
+          u.searchParams.set('map', $('dbgMap').value);
+          u.searchParams.set('bg', $('dbgBg').value);
+          location.href = u.toString();
+          break;
+        }
+        case 'dm': dm('debug'); break;
+        case 'radio': radioPlay('ch3'); break;
+        case 'nv': toggleNightVision(); break;
+        case 'dex': openDex(); break;
+        case 'card': drawShareCard(); break;
+        case 'dawn': S.dawnT = 0.5; S.day = Math.max(S.day, 2); toast('清晨渐变系数 0.5', 'good'); break;
+      }
+    });
+    // 五鬼按钮走独立 data-act 前缀
+    d.addEventListener('click', function (e) {
+      var act = e.target.getAttribute && e.target.getAttribute('data-act') || '';
+      if (DBG_GHOSTS[act.replace('g-', '')] && act.indexOf('g-') === 0) {
+        if (!dbgNeedRun()) return;
+        spawnSpectre(S.bg, { mode: DBG_GHOSTS[act.slice(2)], dur: 30 });
+        toast('刷出：' + act.slice(2), 'good');
+      }
+    });
+  }
+
   window.__xzAPI = {
     haunt: haunt, spawnSpectre: spawnSpectre, jumpscare: jumpscare,
     startNightmare: startNightmare, wakeFromNightmare: wakeFromNightmare,
@@ -2794,6 +3031,7 @@
     radioPlay: radioPlay, radioStop: radioStop,
     toggleNightVision: toggleNightVision, openDex: openDex,
     drawShareCard: drawShareCard, dm: dm,
+    spawnNPC: spawnNPC, clearNPCs: clearNPCs,
     getDawn: function () { return S.dawnT || 0; }
   };
 
