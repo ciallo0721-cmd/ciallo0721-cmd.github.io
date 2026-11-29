@@ -64,10 +64,12 @@
   <div id="hotbar"></div>
 
   <div id="phone" class="hidden">
-    <div class="ph-time" id="phTime">21:00</div>
-    <div class="ph-sub" id="phSub">第 1 天 · 无服务</div>
-    <div class="ph-msg"><b>「公司」</b>记得每个区域都要拍到，尤其是厕所。<i>2 分钟前</i></div>
-    <div class="ph-hint">Q 收起</div>
+    <div class="ph-screen">
+      <div class="ph-status"><span id="phTime">21:00</span><span id="phBat">无服务</span></div>
+      <div class="ph-apps" id="phApps"></div>
+      <div class="ph-body" id="phBody"></div>
+      <div class="ph-homebar" id="phHome">— 上滑收起 —</div>
+    </div>
   </div>
 
   <div id="touchUI" class="hidden">
@@ -117,8 +119,14 @@
         <summary>随身物品清单（8 件）</summary>
         <ul id="introItems" class="mini-list item-list"></ul>
       </details>
-      <button id="startBtn">签 字 · 入 住</button>
-      <div class="intro-tip">WASD 移动 · 鼠标看 · E 交互 · F 手电 · C 相机 · H 手册</div>
+      <div class="intro-ctas">
+        <label class="str-toggle" title="敏感词自动替换成 ❤💥🔴，方便直接开播">
+          <input type="checkbox" id="strIntro">
+          <span>主播模式</span>
+        </label>
+        <button id="startBtn">签 字 · 入 住</button>
+      </div>
+      <div class="intro-tip">WASD 移动 · 鼠标看 · E 交互 · F 手电 · C 相机 · Q 手机（包万物）</div>
     </div>
   </div>
 </div>
@@ -162,6 +170,7 @@
       <button id="manualBtn2">培训手册（H）</button>
       <button id="quitBtn">放弃委托</button>
     </div>
+    <div class="pause-tip"><label class="str-toggle" title="敏感词自动替换成 ❤💥🔴"><input type="checkbox" id="strPause"><span>主播模式（敏感词→❤💥🔴）</span></label></div>
     <div class="pause-tip">灵敏度 <input id="sensRange" type="range" min="0.4" max="2.4" step="0.1" value="1"></div>
     <div class="pause-tip dim">♡ 这游戏是我一个人做的 · 玩得开心的话 <a href="../Tipping/" target="_blank" rel="noopener">请我喝杯奶茶</a> · <a href="../" target="_blank" rel="noopener">回主站逛逛</a></div>
   </div>

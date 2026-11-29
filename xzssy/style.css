@@ -123,16 +123,57 @@ button{font-family:inherit;cursor:pointer}
 #hotbar .slot.flash{animation:slotflash .5s}
 @keyframes slotflash{0%{background:rgba(217,182,118,.55)}100%{background:rgba(8,11,14,.62)}}
 
-/* ---------------- 手机（不暂停，边玩边被吓） ---------------- */
-#phone{position:absolute;right:16px;bottom:16px;width:206px;padding:12px 13px 9px;
-  background:linear-gradient(180deg,#101519,#080b0e);border:1px solid rgba(217,182,118,.28);
-  border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
-#phone .ph-time{font-size:24px;line-height:1.1;color:#fff;letter-spacing:.04em}
-#phone .ph-sub{font-size:9.5px;color:var(--dimmer);letter-spacing:.12em;margin-bottom:9px}
-#phone .ph-msg{font-size:10.5px;line-height:1.65;color:#9fabb6;border-top:1px solid var(--line);padding-top:8px}
-#phone .ph-msg b{display:block;color:var(--amber);font-weight:400;margin-bottom:2px}
-#phone .ph-msg i{display:block;font-style:normal;color:var(--dimmer);font-size:9px;margin-top:3px}
-#phone .ph-hint{margin-top:8px;font-size:9px;color:var(--dimmer);letter-spacing:.14em;text-align:right}
+/* ---------------- 手机（可操作 · 包万物） ---------------- */
+#phone{position:absolute;right:16px;bottom:16px;width:238px;pointer-events:auto;z-index:12}
+.ph-screen{background:linear-gradient(180deg,#0b0f14,#05070a);border:1px solid rgba(217,182,118,.3);
+  border-radius:20px;padding:10px 10px 8px;box-shadow:0 12px 34px rgba(0,0,0,.65);
+  animation:phIn .22s ease-out}
+@keyframes phIn{0%{transform:translateY(14px) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+.ph-status{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;
+  padding:0 2px}
+#phTime{font-size:22px;line-height:1;color:#fff;letter-spacing:.04em}
+#phBat{font-size:9px;color:var(--dimmer);letter-spacing:.08em}
+.ph-apps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;position:relative;z-index:2}
+.ph-app{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:10px;
+  color:#cfd8e2;transition:.15s;position:relative;overflow:hidden}
+.ph-app span{font-size:16px;line-height:1}
+.ph-app i{font-style:normal;font-size:8.5px;color:var(--dim);letter-spacing:.06em}
+.ph-app:hover{background:rgba(217,182,118,.14)}
+.ph-app:active{transform:scale(.94)}
+.ph-app.on{border-color:rgba(217,182,118,.6);background:rgba(217,182,118,.16)}
+.ph-app.on::after{content:'ON';position:absolute;top:2px;right:3px;font-size:7px;color:var(--amber);letter-spacing:.1em}
+.ph-app[data-app="police"]{background:rgba(209,70,60,.14);border-color:rgba(209,70,60,.45)}
+.ph-app[data-app="police"] i{color:#e08a82}
+.ph-app.holding{animation:phHold 2s linear forwards}
+.ph-app.holding::before{content:'';position:absolute;left:0;bottom:0;height:3px;width:0;
+  background:var(--red);animation:phHoldBar 2s linear forwards}
+@keyframes phHoldBar{0%{width:0}100%{width:100%}}
+.ph-body{min-height:118px;max-height:172px;overflow:auto;background:rgba(255,255,255,.028);
+  border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:8px 9px}
+.ph-body::-webkit-scrollbar{width:4px}
+.ph-body::-webkit-scrollbar-thumb{background:rgba(217,182,118,.25);border-radius:2px}
+.ph-msg{font-size:10px;line-height:1.6;color:#9fabb6;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.ph-msg:last-child{border-bottom:0}
+.ph-msg b{display:block;color:var(--amber);font-weight:400;margin-bottom:2px}
+.ph-msg i{display:block;font-style:normal;color:var(--dimmer);font-size:8.5px;margin-top:2px;text-align:right}
+.ph-msg.dim b{color:var(--dimmer)}
+.ph-tasks{display:flex;flex-direction:column;gap:4px}
+.ph-task{display:flex;gap:6px;font-size:10.5px;color:#c3ccd6;line-height:1.4}
+.ph-task span{color:var(--dimmer);width:11px;flex:0 0 auto}
+.ph-task.done{color:var(--dimmer);text-decoration:line-through}
+.ph-task.done span{color:var(--green)}
+.ph-setrow{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--dim);padding:4px 0}
+.ph-setrow input[type="range"]{flex:1;accent-color:#d9b676}
+.ph-setrow.chk{cursor:pointer}
+.ph-setrow.chk input{accent-color:#d9b676}
+.ph-quit{width:100%;margin-top:6px;background:rgba(209,70,60,.1);border:1px solid rgba(209,70,60,.4);
+  color:#e08a82;border-radius:8px;padding:7px 0;font-size:10px;letter-spacing:.1em}
+.ph-quit:hover{background:rgba(209,70,60,.2)}
+.ph-note{font-size:10px;color:var(--dim);line-height:1.7;padding-top:6px}
+.ph-homebar{margin-top:7px;text-align:center;font-size:8.5px;color:var(--dimmer);letter-spacing:.18em;
+  cursor:pointer;padding:2px 0;user-select:none}
+.ph-homebar:hover{color:var(--dim)}
 
 /* ---------------- 触控：双摇杆 ---------------- */
 #touchUI{position:absolute;inset:0}
@@ -155,7 +196,16 @@ button{font-family:inherit;cursor:pointer}
 /* 触控模式下把物品栏挪到顶部，别挡摇杆 */
 body.touchmode #hotbar{bottom:auto;top:58px;opacity:.55}
 body.touchmode #subtitle{bottom:250px}
-body.touchmode #phone{bottom:252px}
+body.touchmode #phone{bottom:252px;width:216px}
+
+/* ---------------- 主播模式开关 ---------------- */
+.str-toggle{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);
+  cursor:pointer;letter-spacing:.08em;user-select:none}
+.str-toggle input{accent-color:#d9b676;width:14px;height:14px;cursor:pointer}
+.str-toggle span{white-space:nowrap}
+.str-toggle:hover{color:var(--amber)}
+.intro-ctas{display:flex;flex-direction:column;align-items:stretch;gap:10px;flex:0 0 auto}
+.pause-tip .str-toggle{width:100%}
 
 #dbg{position:absolute;left:8px;bottom:8px;z-index:30;font-size:10px;line-height:1.5;
   color:#8fe0b0;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:3px;pointer-events:none;

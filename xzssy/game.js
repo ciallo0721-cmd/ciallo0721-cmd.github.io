@@ -40,6 +40,35 @@
     hasTV: false, hasPC: false
   };
 
+  /* ---------------- 主播模式 ---------------- */
+  var STREAM_EMO = ['❤', '💥', '🔴'];
+  // 按长度从长到短替换，长词优先命中
+  var SENS_WORDS = ['自杀', '他杀', '凶杀', '上吊', '灭门', '横死', '凶手', '尸体', '遗体',
+    '遇害', '殒命', '猝死', '死亡', '火灾', '死人', '死过', '死了', '死', '杀', '尸', '血'];
+
+  function maskWords(txt) {
+    if (!txt || !S.streamer) return txt;
+    var out = String(txt);
+    SENS_WORDS.forEach(function (w) {
+      out = out.replace(new RegExp(w, 'g'), function () {
+        return STREAM_EMO[Math.floor(Math.random() * STREAM_EMO.length)];
+      });
+    });
+    return out;
+  }
+
+  function setStreamer(on) {
+    S.streamer = !!on;
+    try { localStorage.setItem('xz_streamer', on ? '1' : '0'); } catch (e) { }
+    ['strIntro', 'strPause', 'phStream'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.checked = S.streamer;
+    });
+    // 还在简报页时立即重渲染，勾上就能看到效果
+    if (!S.started && S.map && S.grid) renderIntro();
+    toast(on ? '主播模式：开 · 敏感词已替换为 ❤💥🔴' : '主播模式：关', on ? 'good' : '');
+  }
+
   /* ---------------- 引擎 ---------------- */
   var renderer, scene, camera, torch, fill;
   var clock = null;
@@ -100,6 +129,7 @@
     S.grid = XZ.makeGrid(S.map);
     window.__xz = S;   // 调试用：简报页也能读到状态
     S.day = 1; S.t = 0; S.bonus = 0; S.fear = 0;
+    try { S.streamer = localStorage.getItem('xz_streamer') === '1'; } catch (e) { S.streamer = false; }
     S.totalTasks = 0; S.photos = []; S.cameras = {}; S.cooked = false;
     S.power = false; S.tvOn = false; S.pcOn = false;
     S.over = false; S.deadReason = '';
@@ -146,17 +176,19 @@
     $('houseCard').innerHTML =
       '<div class="hc-name">' + m.name + '</div>' +
       '<div class="hc-addr">' + m.addr + ' · 建成年份 ' + m.year + ' · 约 ' + m.area + ' ㎡</div>' +
-      '<div class="hc-desc">' + m.desc + '</div>';
+      '<div class="hc-desc">' + maskWords(m.desc) + '</div>';
 
+    var NAME_RE = /张冯|王艳芳|郑德尘|周家六口|周氏逢|周夏富|周戴皋|周富贵|周腊莺|周凯丹|李桂芝|孙野|陈默|老周|何小军|苏晚晴|罗春梅|沈青山|方玉茹|顾兰/g;
     var story = bg.story.map(function (p, i) {
-      return '<p' + (i === 0 ? '' : '') + '>' + p.replace(/张冯|王艳芳|郑德尘|周家六口|周氏逢|周夏富/g,
-        function (k) { return '<span class="ghost-name">' + k + '</span>'; }) + '</p>';
+      return '<p>' + maskWords(p).replace(NAME_RE, function (k) {
+        return '<span class="ghost-name">' + k + '</span>';
+      }) + '</p>';
     }).join('');
-    story += '<p class="warn">死亡时间：' + bg.died + '　死因：' + bg.cause +
+    story += '<p class="warn">' + maskWords('死亡时间：' + bg.died + '　死因：' + bg.cause +
       (bg.triggers.length ? '　灵异触发点：' + bg.triggers.map(function (r) {
         var rm = m.rooms.filter(function (q) { return q.id === r; })[0];
         return rm ? (XZ.ROOM[rm.type] || {}).name : r;
-      }).join(' / ') : '　灵异触发点：无记录') + '</p>';
+      }).join(' / ') : '　灵异触发点：无记录')) + '</p>';
     story += '<p style="color:#d9b676">' + bg.title + '</p>';
     $('bgStory').innerHTML = story;
 
@@ -464,6 +496,9 @@
     $('againBtn').addEventListener('click', function () { location.reload(); });
     $('sleepNext').addEventListener('click', nextDay);
     $('sensRange').addEventListener('input', function (e) { S.sens = parseFloat(e.target.value) || 1; });
+
+    // 手机 UI（App 网格 / 报警长按 / 收起条）
+    bindPhoneUI();
   }
 
   /* ---------------- 触控：左摇杆移动 / 右摇杆视角 ---------------- */
@@ -855,13 +890,14 @@
         S.fear += 9;
       } else {
         sfx.thump(0.7);
-        subtitle(pick([
+        var defLines = [
           '收音机的旋钮自己转了半格，然后又转回去。',
           '有人在隔壁慢慢走动，脚步很轻，像怕吵醒谁。',
           '墙里传来一声很长的叹息。',
           '走廊尽头有个影子——你把手电转过去，那儿只有一块掉下来的墙皮。',
           '有人在你身后清了清嗓子。你回头，没有人。'
-        ]), 4);
+        ];
+        subtitle(pick(defLines.concat(bg.whispers || [])), 4);
         S.fear += 5;
       }
       return;
@@ -1426,7 +1462,7 @@
       var txt = dreamText(onDeathBed);
       $('sleep').classList.remove('hidden');
       $('sleepTitle').textContent = onDeathBed ? '第 ' + S.day + ' 夜 · 出事的房间' : '第 ' + S.day + ' 夜 · 就地昏睡';
-      $('sleepText').textContent = txt;
+      $('sleepText').textContent = maskWords(txt);
       $('sleepNext').classList.remove('hidden');
       $('hud').classList.add('hidden');
     }, 950);
@@ -1486,6 +1522,40 @@
         '只有一行字浮在黑里，像是有人用浏览器控制台打出来的：\n\n' +
         '> 这栋房子是模板生成的。\n> 你现在想干什么都行。\n\n' +
         '醒来时你发现自己一点都不困。';
+    }
+    if (b === 'b11') {
+      return '你睡着了。\n\n梦里你在跑单。系统一直说「已派单」，接了就到楼下，到了就消失，然后又是「已派单」。\n\n' +
+        '你数不清跑了几单。只记得最后系统说了一句话，不是提示音，是人声：\n' +
+        '「到家了，今天的单送完了。」\n\n' +
+        '你醒来的时候，鞋摆在门口，摆得整整齐齐。你不记得自己摆过。';
+    }
+    if (b === 'b12') {
+      return '你睡着了。\n\n梦里你戴着一副很重的耳机。有人在很远的地方说话，说的是那半句没说完的：\n' +
+        '「明天……」\n\n' +
+        '然后安静。像直播间忘了关，一屋子人都在等下一句话。\n\n' +
+        '你听见自己说：「晚安。」\n\n' +
+        '安静了一瞬之后，几万个很小的声音，一起回了你一句晚安。\n\n' +
+        '你醒来的时候，天已经亮了，手电在自己兜里亮着，很轻的、一闪一闪的。';
+    }
+    if (b === 'b13') {
+      return '你睡着了。\n\n梦里楼道很热。你扶着墙往上走，墙皮一块一块地掉。\n\n' +
+        '有人在楼下的店门口喊：「梅姐！人出来了没有！」\n\n' +
+        '声音很近，又隔着一层什么。你想应一声，张开嘴，只有烟。\n\n' +
+        '你醒过来，屋子里是凉的。厨房的抽油烟机在转，你伸手去关——\n' +
+        '它转完最后半圈，自己停了。';
+    }
+    if (b === 'b14') {
+      return '你睡着了。\n\n两个影子一左一右坐在床沿。一个在数什么，一个在翻一个空空的钱包。\n\n' +
+        '「不是这本。」一个说。\n「再找找。」另一个说。\n\n' +
+        '他们翻了很久。你很想告诉他们别找了，钱不在屋里，在你看不见的地方。\n\n' +
+        '你说不出话。你醒来的时候，自己的手正搭在枕头底下，像在护着什么。';
+    }
+    if (b === 'b15') {
+      return '你睡着了。\n\n客厅里有琴声。《送别》，弹得很慢很慢，每个音都留足了空。\n\n' +
+        '你坐在琴凳边上听。弹琴的人看不见你，你也没有出声——像小时候在教室后排，怕打扰了老师。\n\n' +
+        '弹到最后一个音，她说：「下面一句，你们来。」\n\n' +
+        '然后是很长的安静。安静里，你听见自己跟着哼了半句。\n\n' +
+        '你醒来的时候，窗外天蒙蒙亮，琴盖是合着的。';
     }
     return '你睡着了。\n\n没有梦。\n\n你也说不清自己到底睡没睡着。\n' +
       '只是醒来的时候，发现自己面朝着房门的方向躺着，被子被掀开了一半。\n' +
@@ -1567,7 +1637,7 @@
       $('ending').classList.remove('hidden');
       $('endKicker').textContent = kind === 'dead' ? '委托终止 · 第 ' + S.day + ' 天' : '委托结束';
       $('endTitle').textContent = e.title;
-      $('endText').textContent = e.text;
+      $('endText').textContent = maskWords(e.text);
       var areas = XZ.areasOf(S.map);
       $('endStats').innerHTML =
         '<span>宅子：<b>' + S.map.name + '</b></span>' +
@@ -1681,7 +1751,7 @@
 
   function toast(txt, kind) {
     var t = $('toast');
-    t.textContent = txt;
+    t.textContent = maskWords(txt);
     t.className = 'show ' + (kind || '');
     clearTimeout(S.toastT);
     S.toastT = setTimeout(function () { t.className = ''; }, 2600);
@@ -1689,7 +1759,7 @@
 
   function subtitle(txt, dur) {
     var s = $('subtitle');
-    s.textContent = txt;
+    s.textContent = maskWords(txt);
     s.classList.add('show');
     clearTimeout(S.subT);
     S.subT = setTimeout(function () { s.classList.remove('show'); }, (dur || 4) * 1000);
@@ -1741,26 +1811,141 @@
 
   function openManual() {
     var html = XZ.MANUAL.map(function (sec) {
-      return '<h3>' + sec[0] + '</h3>' + sec[1].map(function (p) { return '<p>' + p + '</p>'; }).join('');
+      return '<h3>' + sec[0] + '</h3>' + sec[1].map(function (p) { return '<p>' + maskWords(p) + '</p>'; }).join('');
     }).join('');
     openPanel('培训手册 · 凶宅试睡操作规范', html);
   }
 
   function openPhone() {
-    togglePhone();
+    togglePhone(true);
   }
 
-  function togglePhone() {
-    S.phoneOpen = !S.phoneOpen;
-    $('phone').classList.toggle('hidden', !S.phoneOpen);
-    if (S.phoneOpen) {
+  /* ---------------- 手机 UI（可操作 · 包万物） ---------------- */
+  var PH_APPS = [
+    { id: 'torch',  em: '🔦', name: '手电' },
+    { id: 'cam',    em: '📷', name: '相机' },
+    { id: 'album',  em: '🖼️', name: '相册' },
+    { id: 'manual', em: '📕', name: '手册' },
+    { id: 'tasks',  em: '📋', name: '任务' },
+    { id: 'msg',    em: '💬', name: '消息' },
+    { id: 'set',    em: '⚙️', name: '设置' }
+  ];
+
+  function togglePhone(force) {
+    var open = (force === undefined) ? !S.phoneOpen : !!force;
+    S.phoneOpen = open;
+    $('phone').classList.toggle('hidden', !open);
+    if (open) {
+      // 解除指针锁定，否则鼠标事件全打在画布上，App 点不动
+      if (document.pointerLockElement) document.exitPointerLock();
       sfx.buzz(0.1);
-      $('phTime').textContent = clockText();
-      $('phSub').textContent = '第 ' + S.day + ' 天 · 无服务 · 电量 ' + Math.max(6, 100 - S.day * 9) + '%';
+      renderPhone(S.phApp || 'msg');
       if (S.room && roomOf(S.room) && roomOf(S.room).type !== 'living' && hasTask('phone')) {
         toast('在客厅刷手机才算数');
       }
+    } else {
+      // 收起手机后把鼠标锁回画面
+      if (S.run && !S.paused && !S.over) requestLock();
+      // 手机收起时，报警按压计时清零
+      S.policeAcc = 0;
     }
+  }
+
+  function renderPhone(app) {
+    var apps = PH_APPS.slice();
+    if (S.bg.special === 'revenge' && !S.policeCalled) {
+      apps.push({ id: 'police', em: '🚨', name: '报警', danger: true });
+    }
+    $('phApps').innerHTML = apps.map(function (a) {
+      var on = (a.id === 'torch' && S.torch) ? ' on' : '';
+      return '<button class="ph-app' + on + '" data-app="' + a.id + '">' +
+        '<span>' + a.em + '</span><i>' + a.name + '</i></button>';
+    }).join('');
+
+    $('phTime').textContent = clockText();
+    $('phBat').textContent = '无服务 · 电量 ' + Math.max(6, 100 - S.day * 9) + '%';
+
+    app = app || 'msg';
+    S.phApp = app;
+    var body = $('phBody');
+    if (app === 'msg') {
+      body.innerHTML =
+        '<div class="ph-msg"><b>「公司」</b>记得每个区域都要拍到，尤其是厕所。<i>2 分钟前</i></div>' +
+        '<div class="ph-msg"><b>「中介」</b>房子的事随时联系，尾款按合同走。<i>昨天 22:41</i></div>' +
+        '<div class="ph-msg dim"><b>「系统」</b>当前无服务。你忽然想起来，这里确实收不到信号。<i>21:00</i></div>';
+    } else if (app === 'tasks') {
+      body.innerHTML = '<div class="ph-tasks">' + S.today.map(function (id) {
+        var t = XZ.TASKS.filter(function (q) { return q.id === id; })[0];
+        if (!t) return '';
+        return '<div class="ph-task' + (S.tasks[id] ? ' done' : '') + '">' +
+          '<span>' + (S.tasks[id] ? '✓' : '□') + '</span>' + t.name + '</div>';
+      }).join('') + '</div>';
+    } else if (app === 'set') {
+      body.innerHTML =
+        '<div class="ph-setrow"><span>灵敏度</span>' +
+        '<input id="phSens" type="range" min="0.4" max="2.4" step="0.1" value="' + S.sens + '"></div>' +
+        '<label class="ph-setrow chk"><input type="checkbox" id="phStream"' + (S.streamer ? ' checked' : '') + '>' +
+        '<span>主播模式（敏感词→❤💥🔴）</span></label>' +
+        '<button class="ph-quit" id="phQuit">放弃委托</button>';
+      $('phSens').addEventListener('input', function (e) {
+        S.sens = parseFloat(e.target.value) || 1;
+        var sr = $('sensRange'); if (sr) sr.value = S.sens;
+      });
+      $('phStream').addEventListener('change', function (e) { setStreamer(e.target.checked); });
+      $('phQuit').addEventListener('click', function () {
+        togglePhone(false);
+        endRun('quit');
+      });
+    } else if (app === 'torch') {
+      body.innerHTML = '<div class="ph-note">' + (S.torch ? '手电筒开启中。' : '手电筒已关闭。') + '点上面的图标切换。</div>';
+    }
+  }
+
+  function bindPhoneUI() {
+    if (S.phoneUIBound) return;
+    S.phoneUIBound = true;
+
+    // App 点按（事件委托，按钮每次重绘也没关系）
+    $('phApps').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b || !S.phoneOpen) return;
+      var id = b.getAttribute('data-app');
+      if (id === 'torch') { toggleTorch(); renderPhone('torch'); }
+      else if (id === 'cam') { togglePhone(false); toggleCam(true); }
+      else if (id === 'album') { togglePhone(false); openAlbum(); }
+      else if (id === 'manual') { togglePhone(false); openManual(); }
+      else if (id === 'police') { /* 按住 2 秒由 pointerdown 处理 */ }
+      else renderPhone(id);
+    });
+
+    // 报警：按住 2 秒才拨出（复仇线专属机制）
+    var policeT = null;
+    $('phApps').addEventListener('pointerdown', function (e) {
+      var b = e.target.closest('button');
+      if (!b || b.getAttribute('data-app') !== 'police') return;
+      b.classList.add('holding');
+      policeT = setTimeout(function () {
+        policeT = null;
+        b.classList.remove('holding');
+        togglePhone(false);
+        callPolice();
+      }, 2000);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+      $('phApps').addEventListener(ev, function (e) {
+        var b = e.target.closest('button');
+        if (!b || b.getAttribute('data-app') !== 'police') return;
+        if (policeT) {
+          clearTimeout(policeT);
+          policeT = null;
+          b.classList.remove('holding');
+          toast('按住 2 秒才能拨出');
+        }
+      });
+    });
+
+    // 收起按钮
+    $('phHome').addEventListener('click', function () { togglePhone(false); });
   }
 
   function openAlbum() {
@@ -1795,6 +1980,16 @@
     }
     rollRun();
     renderIntro();
+    // 主播模式开关（简报页 + 暂停菜单，元素一直都在，boot 时就绑）
+    ['strIntro', 'strPause'].forEach(function (id) {
+      var el = $(id);
+      if (!el || el.__strBound) return;
+      el.__strBound = 1;
+      el.checked = !!S.streamer;
+      el.addEventListener('change', function (e) { setStreamer(e.target.checked); });
+    });
+    var si = $('strIntro');
+    if (si) si.checked = !!S.streamer;
     $('startBtn').addEventListener('click', function () {
       if (S.started) return;
       startRun();
