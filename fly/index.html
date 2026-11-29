@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Fly · 无人机模拟器</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { width:100%; height:100%; overflow:hidden; background:#1b1e21; color:#fff;
+  font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif; touch-action:none;
+  -webkit-user-select:none; user-select:none; }
+#game { position:fixed; inset:0; }
+canvas { display:block; }
+:root {
+  --blue:#2f6bff; --green:#34c759; --orange:#ff9500; --red:#ff453a;
+  --bar:rgba(0,0,0,.88); --dim:#9aa3ab;
+}
+
+/* ---------- 开始菜单（模仿 DJI Fly 首页：深灰 + 亮蓝） ---------- */
+#menu { position:fixed; inset:0; background:linear-gradient(150deg,#202428 0%,#17191c 55%,#1d2126 100%); display:flex; align-items:center; justify-content:center; z-index:30; }
+#menu .panel { width:min(780px,94vw); max-height:94vh; overflow-y:auto; padding:10px 6px; }
+#menu .brand { display:flex; align-items:baseline; gap:12px; margin-bottom:2px; padding:0 10px; }
+#menu h1 { font-size:22px; font-weight:700; letter-spacing:4px; color:#fff; }
+#menu h1 b { color:var(--blue); }
+#menu .sub { color:var(--dim); font-size:11px; letter-spacing:3px; margin-bottom:22px; padding:0 10px; text-transform:uppercase; }
+.sect { margin-bottom:16px; padding:0 10px; }
+.sect .label { font-size:11px; color:var(--dim); letter-spacing:2px; margin-bottom:8px; }
+.opts { display:flex; gap:8px; flex-wrap:wrap; }
+.opt { flex:1 1 140px; min-width:140px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:6px; padding:11px 13px; cursor:pointer; transition:all .12s; }
+.opt:hover { border-color:rgba(120,160,255,.55); background:rgba(47,107,255,.10); }
+.opt.sel { border-color:var(--blue); background:rgba(47,107,255,.16); }
+.opt .t { font-size:14px; font-weight:600; letter-spacing:1px; }
+.opt .d { font-size:10px; color:var(--dim); margin-top:4px; line-height:1.6; }
+#menu .btnRow { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 10px; margin-top:8px; flex-wrap:wrap; }
+#startBtn { flex:0 0 auto; min-width:220px; padding:14px 40px; background:var(--blue); color:#fff; border:none; border-radius:6px; font-size:16px; font-weight:700; letter-spacing:6px; cursor:pointer; transition:filter .15s; }
+#startBtn:hover { filter:brightness(1.15); }
+.help { font-size:11px; color:var(--dim); line-height:1.9; flex:1 1 320px; }
+.help b { color:#d5dde3; }
+
+/* ---------- 顶部状态条（DJI Fly 同款：黑条 + 挡位/状态胶囊/电量环/信号） ---------- */
+#hud { position:fixed; inset:0; pointer-events:none; z-index:20; display:none; font-variant-numeric:tabular-nums; }
+#topbar { position:absolute; top:0; left:0; right:0; height:46px; display:flex; align-items:center; justify-content:space-between;
+  padding:0 14px; background:var(--bar); }
+.tb { display:flex; align-items:center; gap:14px; }
+#backBtn { pointer-events:auto; width:30px; height:30px; border:none; background:transparent; color:#fff; font-size:18px; cursor:pointer; border-radius:4px; }
+#backBtn:hover { background:rgba(255,255,255,.12); }
+#modeTag { font-size:15px; font-weight:700; letter-spacing:1px; }
+#modeBtn { pointer-events:auto; border:1px solid rgba(255,255,255,.25); background:transparent; color:#fff; font-size:10px;
+  padding:4px 10px; border-radius:13px; cursor:pointer; letter-spacing:1px; }
+#modeBtn:hover { background:rgba(255,255,255,.12); }
+#machineTag { color:#9aa3ab; font-size:11px; }
+#statusPill { max-width:46vw; padding:6px 16px; border-radius:4px; background:rgba(40,44,48,.92); font-size:12px; letter-spacing:1px;
+  color:#e8edf2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; }
+#statusPill.warn { background:rgba(70,48,10,.92); color:var(--orange); }
+#statusPill.bad  { background:rgba(70,16,12,.92); color:var(--red); }
+#statusPill.good { background:rgba(12,50,30,.92); color:var(--green); }
+.battRing { position:relative; width:30px; height:30px; }
+.battRing svg { transform:rotate(-90deg); }
+.battRing .bg { stroke:rgba(255,255,255,.18); }
+.battRing .fg { stroke:var(--green); transition:stroke-dashoffset .3s, stroke .3s; }
+.battRing .fg.warn { stroke:var(--orange); } .battRing .fg.bad { stroke:var(--red); }
+#battPct { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; }
+#battTime { font-size:13px; font-weight:600; color:#fff; min-width:44px; text-align:right; }
+.sig { display:flex; align-items:flex-end; gap:2px; height:14px; }
+.sig i { width:3px; background:#fff; border-radius:1px; display:block; }
+.sig i:nth-child(1){height:4px} .sig i:nth-child(2){height:7px} .sig i:nth-child(3){height:10px} .sig i:nth-child(4){height:13px}
+.sig span { font-size:9px; color:var(--dim); margin-left:3px; }
+#windTag { font-size:11px; color:#8fd8ff; }
+#windTag.warn { color:var(--orange); font-weight:700; }
+#gpsTag { font-size:11px; color:var(--dim); display:flex; align-items:center; gap:4px; }
+#gpsTag::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--green); }
+#gpsTag.searching { color:var(--orange); }
+#gpsTag.searching::before { background:var(--orange); animation:blink 0.8s infinite; }
+
+/* ---------- 底栏（DJI：左地图卡 + H/D 遥测 + 速度 + 右按钮） ---------- */
+#botbar { position:absolute; bottom:0; left:0; right:0; height:62px; display:flex; align-items:center;
+  padding:0 14px; gap:16px; background:var(--bar); }
+#mapCard { width:76px; height:48px; border-radius:6px; overflow:hidden; border:1px solid rgba(255,255,255,.2); flex:0 0 auto; pointer-events:auto; cursor:pointer; }
+#mapCard canvas { width:100%; height:100%; }
+.teleDH { display:flex; flex-direction:column; gap:1px; min-width:150px; }
+.teleDH .spdRow { display:flex; gap:18px; font-size:12px; color:#fff; }
+.teleDH .spdRow b { font-weight:700; }
+.teleDH .dhRow { font-size:14px; color:#fff; }
+.teleDH .dhRow b { font-weight:700; font-size:12px; margin-right:2px; }
+.teleDH .dhRow .u { color:var(--dim); font-size:11px; margin-left:1px; }
+.teleDH .dhRow .gap { display:inline-block; width:16px; }
+.dmgWrap { display:flex; flex-direction:column; gap:4px; min-width:110px; }
+.dmgWrap .dl { font-size:10px; color:var(--dim); letter-spacing:1px; }
+.dmgWrap .dl b { color:#fff; font-size:12px; }
+.dmgWrap .dl b.warn { color:var(--orange); } .dmgWrap .dl b.bad { color:var(--red); }
+.dmgBar { width:100%; height:3px; background:rgba(255,255,255,.15); border-radius:2px; overflow:hidden; }
+.dmgFill { height:100%; width:0%; background:var(--red); transition:width .2s; }
+#thrWrap { display:none; flex-direction:column; gap:4px; min-width:90px; }
+#thrWrap .dl { font-size:10px; color:var(--dim); letter-spacing:1px; }
+#thrWrap .dl b { color:#fff; font-size:12px; }
+#thrBar { width:100%; height:3px; background:rgba(255,255,255,.15); border-radius:2px; overflow:hidden; }
+#thrFill { height:100%; width:0%; background:var(--orange); }
+#botbar .spacer { flex:1; }
+.rbtn { pointer-events:auto; height:40px; min-width:40px; padding:0 14px; border-radius:20px; border:1px solid rgba(255,255,255,.3);
+  background:rgba(30,34,38,.9); color:#fff; font-size:12px; font-weight:600; letter-spacing:1px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:6px; }
+.rbtn:hover { background:rgba(60,66,72,.95); }
+#rthBtn.active { background:rgba(52,199,89,.25); border-color:var(--green); color:var(--green); }
+#rthBtn .dot { width:8px; height:8px; border-radius:50%; background:var(--green); }
+#rthBtn.active .dot { animation:blink 1s infinite; }
+@keyframes blink { 50% { opacity:.25; } }
+#viewBtn, #pauseBtn { padding:0; width:40px; font-size:14px; }
+
+/* ---------- 虚拟摇杆（Mode 2：左=升降/偏航 右=前后/横移） ---------- */
+.joy { position:fixed; bottom:76px; width:124px; height:124px; border-radius:50%;
+  background:radial-gradient(circle,rgba(20,24,28,.25) 45%,rgba(20,24,28,.62) 100%);
+  border:1.5px solid rgba(255,255,255,.28); z-index:25; display:none; touch-action:none; pointer-events:auto; }
+.joy::before { content:""; position:absolute; inset:28px; border-radius:50%; border:1px dashed rgba(255,255,255,.18); }
+.joy .knob { position:absolute; left:50%; top:50%; width:54px; height:54px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.3),rgba(52,58,64,.95));
+  border:1px solid rgba(255,255,255,.45); box-shadow:0 2px 10px rgba(0,0,0,.5);
+  transform:translate(-50%,-50%); pointer-events:none; }
+.joy .jtag { position:absolute; top:-20px; width:100%; text-align:center; font-size:9px; letter-spacing:2px; color:var(--dim); white-space:nowrap; }
+body.touch .joy { display:block; }
+#joyL { left:26px; } #joyR { right:26px; }
+/* 手机上：底条让位摇杆，只留遥测；顶栏留返回+挡位+电量 */
+body.touch #botbar { padding:0 150px; gap:10px; }
+body.touch #mapCard, body.touch #viewBtn, body.touch #pauseBtn, body.touch #modeBtn { display:none; }
+
+#centerMsg { position:absolute; top:32%; width:100%; text-align:center; font-size:23px; font-weight:700; color:#fff; letter-spacing:4px; text-shadow:0 2px 10px rgba(0,0,0,.8); display:none; }
+#toast { position:absolute; top:14%; width:100%; text-align:center; font-size:14px; color:#f2f6fa; letter-spacing:1px; text-shadow:0 1px 6px rgba(0,0,0,.85); opacity:0; transition:opacity .4s; }
+#ctrlHint { position:absolute; bottom:70px; left:50%; transform:translateX(-50%); font-size:11px; color:var(--dim);
+  background:rgba(0,0,0,.6); border-radius:14px; padding:5px 16px; letter-spacing:1px; white-space:nowrap; }
+body.touch #ctrlHint { display:none; }
+
+/* ---------- 暂停 / 结算 ---------- */
+#pause, #over { position:fixed; inset:0; background:rgba(10,12,14,.85); display:none; align-items:center; justify-content:center; z-index:40; }
+#pause .panel, #over .panel { width:min(520px,92vw); background:#1e2125; border:1px solid rgba(255,255,255,.12); border-radius:8px; padding:30px 34px; text-align:center; }
+#pause h2, #over h2 { color:#fff; letter-spacing:6px; margin-bottom:14px; font-size:19px; }
+#over h2.bad { color:var(--red); }
+#over .desc { color:var(--dim); font-size:13px; line-height:1.9; margin-bottom:14px; white-space:pre-line; }
+.btnRow { display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+button.pbtn { padding:11px 30px; background:var(--blue); color:#fff; border:none; border-radius:6px; font-size:14px; font-weight:700; letter-spacing:3px; cursor:pointer; }
+button.pbtn:hover { filter:brightness(1.15); }
+button.pbtn.gray { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); color:#d5dde3; }
+.keyhint { color:var(--dim); font-size:11px; margin-top:14px; line-height:1.9; }
+
+/* ---------- 拍照 / 相册 ---------- */
+#flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:35; transition:opacity .25s; }
+#gallery, #trackModal { position:fixed; inset:0; background:rgba(10,12,14,.92); display:none; align-items:center; justify-content:center; z-index:45; }
+#gallery .panel, #trackModal .panel { width:min(760px,94vw); max-height:90vh; overflow-y:auto; background:#1e2125; border:1px solid rgba(255,255,255,.12); border-radius:8px; padding:20px 24px; }
+#gallery h3, #trackModal h3 { color:#fff; letter-spacing:4px; font-size:15px; margin-bottom:12px; }
+#gGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+.gItem { position:relative; border-radius:6px; overflow:hidden; border:1px solid rgba(255,255,255,.15); cursor:pointer; }
+.gItem img { width:100%; display:block; }
+.gItem .cap { position:absolute; left:0; right:0; bottom:0; font-size:10px; color:#fff; background:rgba(0,0,0,.6); padding:3px 6px; display:flex; justify-content:space-between; }
+.gItem .cap a { color:var(--blue); text-decoration:none; pointer-events:auto; }
+.gEmpty { color:var(--dim); font-size:12px; padding:20px 0; text-align:center; }
+#gViewer { display:none; position:fixed; inset:0; background:rgba(0,0,0,.95); z-index:50; align-items:center; justify-content:center; cursor:zoom-out; }
+#gViewer img { max-width:92vw; max-height:88vh; border-radius:4px; }
+#trackCanvas { width:100%; border-radius:4px; background:#14181d; }
+
+/* ---------- 图传干扰噪点 ---------- */
+#interfere { position:fixed; inset:0; pointer-events:none; z-index:22; opacity:0; transition:opacity .3s; }
+#interfere canvas { width:100%; height:100%; image-rendering:pixelated; }
+
+/* ---------- 回放 ---------- */
+#replayOverlay { position:fixed; inset:0; z-index:38; pointer-events:none; display:none; }
+#replayOverlay .tag { position:absolute; top:56px; left:50%; transform:translateX(-50%); background:rgba(255,80,60,.85); color:#fff;
+  font-size:12px; letter-spacing:2px; padding:6px 18px; border-radius:14px; }
+#replayOverlay .prog { position:absolute; bottom:80px; left:50%; transform:translateX(-50%); width:min(400px,80vw); height:3px; background:rgba(255,255,255,.2); border-radius:2px; }
+#replayOverlay .prog i { display:block; height:100%; width:0%; background:var(--red); border-radius:2px; }
+#replayExit { position:absolute; bottom:92px; left:50%; transform:translateX(-50%); pointer-events:auto; }
+.chk { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--dim); cursor:pointer; user-select:none; }
+.chk input { accent-color:var(--blue); width:15px; height:15px; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<!-- 开始菜单 -->
+<div id="menu">
+  <div class="panel">
+    <div class="brand"><h1>FLY<b> · </b>无人机模拟器</h1></div>
+    <div class="sub">DJI-style flight sim · 14 maps · battery / rth / gps / crash</div>
+    <div class="sect">
+      <div class="label">机型 MACHINE</div>
+      <div class="opts" id="machineOpts">
+        <div class="opt sel" data-v="drone">
+          <div class="t">无人机 Drone</div>
+          <div class="d">N 普通挡 60km/h · S 速度挡 120km/h<br>自动增稳 · 限高 500m · 好上手</div>
+        </div>
+        <div class="opt" data-v="fpv">
+          <div class="t">穿越机 FPV</div>
+          <div class="d">N 60 · S 120 · M 手动挡 acro<br>M 挡可翻转 · 不限高 · 手感狂野</div>
+        </div>
+      </div>
+    </div>
+    <div class="sect">
+      <div class="label">地图 MAP</div>
+      <div class="opts" id="mapOpts">
+        <div class="opt sel" data-v="cs"><div class="t">CS 战场</div><div class="d">600×600 · 大楼+掩体</div></div>
+        <div class="opt" data-v="hrai"><div class="t">HRAI 竞技场</div><div class="d">200×200 · 浓雾探飞</div></div>
+        <div class="opt" data-v="ghost"><div class="t">GHOST 凶宅</div><div class="d">室内穿越 · 窄门挑战</div></div>
+        <div class="opt" data-v="windy"><div class="t">WINDY 山谷</div><div class="d">800×800 · 有阵风</div></div>
+        <div class="opt" data-v="nothing"><div class="t">NOTHING 空白</div><div class="d">无限远 · 纯飞</div></div>
+        <div class="opt" data-v="bird"><div class="t">BIRD 户外</div><div class="d">1000×1000 · 树林小镇</div></div>
+        <div class="opt" data-v="city"><div class="t">CITY 都市</div><div class="d">400×400 · 高楼峡谷</div></div>
+        <div class="opt" data-v="night"><div class="t">NIGHT 夜城</div><div class="d">灯火点点 · 夜飞</div></div>
+        <div class="opt" data-v="canyon"><div class="t">CANYON 峡谷</div><div class="d">地缝穿越 · 岩桥</div></div>
+        <div class="opt" data-v="desert"><div class="t">DESERT 沙丘</div><div class="d">600×600 · 波浪沙海</div></div>
+        <div class="opt" data-v="snow"><div class="t">SNOW 雪原</div><div class="d">500×500 · 冰湖雪松</div></div>
+        <div class="opt" data-v="island"><div class="t">ISLAND 海岛</div><div class="d">800×800 · 环海贴水</div></div>
+        <div class="opt" data-v="forest"><div class="t">FOREST 密林</div><div class="d">500×500 · 树冠穿行</div></div>
+        <div class="opt" data-v="mars"><div class="t">MARS 火星</div><div class="d">低重力 · 陨石坑</div></div>
+      </div>
+    </div>
+    <div class="btnRow">
+      <div class="help">
+        <b>W/S</b> 前后(M挡油门) · <b>A/D</b> 转向(M挡偏航) · <b>空格</b> 上升 · <b>Shift</b> 下降 ·
+        <b>鼠标</b> 视角(M挡=俯仰/横滚) · <b>↑↓</b> 云台 · <b>N</b> 换挡 · <b>R</b> 返航 ·
+        <b>F</b> 拍照 · <b>P</b> 相册 · <b>Esc</b> 暂停<br>
+        手机触屏：双摇杆 Mode 2（左=升降/偏航，右=前后/横移；M挡 左=油门 右=俯仰/横滚）
+      </div>
+      <label class="chk"><input type="checkbox" id="duskChk"> 黄昏模式（bird 图）</label>
+      <button id="startBtn">GO FLY</button>
+    </div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <!-- 顶栏：返回 | 挡位+换挡 | 状态胶囊 | 剩余时间+电量环+信号+GPS -->
+  <div id="topbar">
+    <div class="tb">
+      <button id="backBtn" title="回菜单">‹</button>
+      <span id="modeTag">N Mode</span>
+      <button id="modeBtn">换挡</button>
+      <span id="machineTag"></span>
+    </div>
+    <div id="statusPill">准备起飞</div>
+    <div class="tb">
+      <span id="windTag"></span>
+      <span id="gpsTag">GPS</span>
+      <div class="sig" id="sigBars"><i></i><i></i><i></i><i></i><span>RC</span></div>
+      <span id="battTime">--:--</span>
+      <div class="battRing">
+        <svg width="30" height="30">
+          <circle class="bg" cx="15" cy="15" r="12" fill="none" stroke-width="3"/>
+          <circle class="fg" id="battRingFg" cx="15" cy="15" r="12" fill="none" stroke-width="3"
+                  stroke-dasharray="75.4" stroke-dashoffset="0" stroke-linecap="round"/>
+        </svg>
+        <span id="battPct">100</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底栏：地图卡 | H/D+速度 | 损伤 | 油门 | 弹性 | 视角/暂停/返航 -->
+  <div id="botbar">
+    <div id="mapCard"><canvas id="minimap" width="76" height="48"></canvas></div>
+    <div class="teleDH">
+      <div class="spdRow"><span>HS <b id="gspd">0.0</b> m/s</span><span>VS <b id="vspd">0.0</b> m/s</span></div>
+      <div class="dhRow"><b>H</b><span id="alt">0.0</span><span class="u">m</span><span class="gap"></span><b>D</b><span id="distH">0</span><span class="u">m</span></div>
+    </div>
+    <div class="dmgWrap">
+      <div class="dl">机体损伤 <b id="dmgPct">0%</b></div>
+      <div class="dmgBar"><div class="dmgFill" id="dmgFill"></div></div>
+    </div>
+    <div class="dmgWrap" style="min-width:64px;">
+      <div class="dl">云台 <b id="gimbalVal">0°</b></div>
+    </div>
+    <div id="thrWrap">
+      <div class="dl">油门 <b id="thrPct">0%</b></div>
+      <div id="thrBar"><div id="thrFill"></div></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="rbtn" id="photoBtn" title="拍照 (F)">拍照</button>
+    <button class="rbtn" id="galleryBtn" title="相册 (P)">相册</button>
+    <button class="rbtn" id="viewBtn" title="切换视角">FPS</button>
+    <button class="rbtn" id="pauseBtn" title="暂停">Ⅱ</button>
+    <button class="rbtn" id="rthBtn"><span class="dot"></span>RTH</button>
+  </div>
+
+  <!-- 摇杆（触屏） -->
+  <div class="joy" id="joyL"><div class="jtag" id="jtagL">升降 · 偏航</div><div class="knob"></div></div>
+  <div class="joy" id="joyR"><div class="jtag" id="jtagR">前后 · 横移</div><div class="knob"></div></div>
+
+  <div id="ctrlHint">F 拍照 · P 相册 · ↑↓ 云台 · N 换挡 · R 返航 · V 视角 · Esc 暂停</div>
+  <div id="centerMsg"></div>
+  <div id="toast"></div>
+</div>
+
+<!-- 拍照闪光 / 图传噪点 -->
+<div id="flash"></div>
+<div id="interfere"><canvas id="interfereCv" width="160" height="90"></canvas></div>
+
+<!-- 相册 -->
+<div id="gallery">
+  <div class="panel">
+    <h3>飞行相册 <span style="color:#9aa3ab;font-size:11px;letter-spacing:0;">（本局照片 · 点开可放大）</span></h3>
+    <div id="gGrid"></div>
+    <div class="btnRow"><button class="pbtn gray" id="galleryClose">关闭</button></div>
+  </div>
+</div>
+<div id="gViewer"><img id="gViewerImg" alt=""></div>
+
+<!-- 飞行轨迹 -->
+<div id="trackModal">
+  <div class="panel">
+    <h3>飞行记录仪 · 轨迹回放（颜色=高度，绿点=返航点）</h3>
+    <canvas id="trackCanvas" width="680" height="380"></canvas>
+    <div class="btnRow"><button class="pbtn gray" id="trackClose">关闭</button></div>
+  </div>
+</div>
+
+<!-- 录像回放 -->
+<div id="replayOverlay">
+  <div class="tag">REC · 图传回放（最后 30 秒）</div>
+  <div class="prog"><i id="replayProg"></i></div>
+  <button class="rbtn" id="replayExit">退出回放</button>
+</div>
+
+<!-- 暂停 -->
+<div id="pause">
+  <div class="panel">
+    <h2>已暂停</h2>
+    <div class="keyhint">
+      W/S 前后(M挡油门) · A/D 转向(M挡偏航) · 空格/Shift 升降 · 鼠标 视角(M挡俯仰横滚) · ↑↓ 云台<br>
+      N 换挡 · R 一键返航 · V 切换视角 · F 拍照 · P 相册 · 点左下地图卡切姿态球 · Esc 继续
+    </div>
+    <div class="btnRow">
+      <button class="pbtn" id="resumeBtn">继续飞行</button>
+      <button class="pbtn gray" id="trackBtn">飞行轨迹</button>
+      <button class="pbtn gray" id="quitBtn">回菜单</button>
+    </div>
+  </div>
+</div>
+
+<!-- 炸机结算 -->
+<div id="over">
+  <div class="panel">
+    <h2 class="bad" id="overTitle">炸机了喵！</h2>
+    <div class="desc" id="overDesc"></div>
+    <div class="btnRow">
+      <button class="pbtn" id="retryBtn">再飞一次</button>
+      <button class="pbtn gray" id="replayBtn">回放最后30秒</button>
+      <button class="pbtn gray" id="trackBtn2">飞行轨迹</button>
+      <button class="pbtn gray" id="menuBtn">回菜单</button>
+    </div>
+  </div>
+</div>
+
+<!-- 引擎 -->
+<script src="three.min.js"></script>
+<script src="../xzssy/maps.js"></script>
+<script src="../xzssy/grid.js"></script>
+<script src="maps.js"></script>
+<script src="fly.js"></script>
+</body>
+</html>
