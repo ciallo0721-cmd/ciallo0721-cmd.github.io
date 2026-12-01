@@ -1003,6 +1003,17 @@ window.articlesData = {
             readTime: 12,
             featured: false
         },
+        {
+            id: 94,
+            category: "心理学",
+            fileName: "心理学/94/",
+            title: "自毁前程 - for 李雪",
+            excerpt: "第四次写李雪。11分钟视频教女孩和母父切割：包吃住三件套、月薪3000、学技能全靠许愿。她只给了情绪，然后把流量收走了——这不是教人独立，这是教人自毁前程。",
+            date: "2026-12-01",
+            tags: ["网络观察", "性别议题", "逻辑分析"],
+            readTime: 6,
+            featured: false
+        },
 ];
         return raw.sort(function(a, b) { return a.id - b.id; });
     })(),

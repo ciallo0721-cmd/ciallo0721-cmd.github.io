@@ -1,0 +1,33 @@
+// CWBI 文章信息文件 · 由 实用工具/CWBI转换器.py 生成 · 手动编辑请保留格式
+// 文章 #94
+[
+    {
+    index:
+        "title"="自毁前程 - for 李雪" //标题
+        "author"="ciallo0721-cmd" //作者
+        "date"="2026-12-01" //日期
+        "tag"="网络观察","性别议题","逻辑分析" //标签
+        "excerpt"="第四次写李雪。11分钟视频教女孩和母父切割：包吃住三件套、月薪3000、学技能全靠许愿。她只给了情绪，然后把流量收走了——这不是教人独立，这是教人自毁前程。" //摘要(扩展字段)
+        "readTime"=6 //预计阅读分钟(扩展字段)
+        "featured"=False //精选(扩展字段)
+    }
+    {
+    is?:
+        "isadult"=False //轻度或重度成人
+        "istop"=False //置顶
+        "isPsychology"=True //心理学
+        "isMedical"=False //医学
+        "isOpposition"=False //有争议的
+        "istest"=False //测试文章(不显示在首页或blog页)
+        "isCopyProtection"=False //有版权保护
+        "isAIGC"=False //完全AI生成且未查资料
+        "isiframe"=False //使用iframe
+        "isuseArticleEditor.py"=True //使用了 实用工具/文章编辑器.py
+        "canCompatible"=True //兼容旧版文章data
+    }
+    {
+    html:
+        "path"="blog/心理学/94"
+        "html"="index.html"
+    }
+]
