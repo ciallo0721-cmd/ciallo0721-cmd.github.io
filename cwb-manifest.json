@@ -1,7 +1,7 @@
 {
   "name": "CialloWebBlogInformation manifest",
   "generator": "实用工具/CWBI转换器.py",
-  "count": 92,
+  "count": 93,
   "articles": [
     {
       "id": 1,
@@ -462,6 +462,11 @@
       "id": 94,
       "category": "心理学",
       "cwbPath": "blog/心理学/94/94.cwb"
+    },
+    {
+      "id": 95,
+      "category": "生活",
+      "cwbPath": "blog/生活/95/95.cwb"
     }
   ]
 }

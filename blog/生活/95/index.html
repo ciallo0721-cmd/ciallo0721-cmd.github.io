@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://ciallo0721-cmd.top/blog/生活/95/">
+    <title>反对偷拍 - 发声 | ciallo0721-cmd</title>
+    <meta name="description" content="一双摆在酒店门口的高跟鞋，在群聊截图里引发了整个群的集体意淫。MaskPark：10 万人围观、最多 90 万人的偷拍群组，入群门槛是上交身边女性的照片。这不是一群变态，是一条完整的流水线——而我们至今没有偷拍罪。">
+    <link rel="stylesheet" href="/media-viewer.css">
+    <link rel="icon" href="/fanv.ico" type="image/x-icon">
+    <script src="/media-viewer.js"></script>
+    <script src="/articles-data.js"></script>
+    <link rel="stylesheet" href="../../../mus/audio-player.css">
+    <script src="../../../mus/audio-player.js"></script>
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-TR4FT7JPDZ');
+    </script>
+<style>
+
+:root {
+    --bili-pink: #FB7299;
+    --bili-blue: #00A1D6;
+    --text-primary: #1D1D1F;
+    --text-secondary: #515154;
+    --bg-light: #F5F5F7;
+    --transition: all 0.3s ease;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.15);
+    --success: #34C759;
+    --warning: #FF9500;
+    --danger: #FF3B30;
+    --info: #007AFF;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'MaokenAssortedSans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+/* ── 导航栏 ── */
+nav {
+    background: rgba(255,255,255,0.98);
+    backdrop-filter: blur(20px);
+    position: sticky; top: 0; z-index: 1000;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+.nav-container { display: flex; justify-content: space-between; align-items: center; padding: 8px 15px; }
+.logo {
+    font-size: 1.6rem; font-weight: 700; color: var(--bili-pink);
+    text-decoration: none; display: flex; align-items: center; gap: 10px; transition: var(--transition);
+}
+.logo:hover { transform: translateY(-2px); color: var(--bili-blue); }
+.back-btn {
+    background: linear-gradient(135deg, var(--bili-pink), var(--bili-blue));
+    color: white; border: none; padding: 10px 25px; border-radius: 25px;
+    font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition);
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 4px 15px rgba(251,114,153,0.3);
+}
+.back-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(251,114,153,0.4); }
+
+/* ── 目录 ── */
+.toc-box {
+    background: rgba(0,161,214,0.06);
+    border: 1px solid rgba(0,161,214,0.25);
+    border-radius: 14px; padding: 22px 28px; margin: 30px 0;
+}
+.toc-box h4 { color: var(--bili-blue); margin-bottom: 12px; font-size: 1rem; }
+.toc-box ol { padding-left: 20px; }
+.toc-box ol li { margin-bottom: 6px; }
+.toc-box ol li a { color: var(--bili-blue); text-decoration: none; font-size: 0.95rem; transition: var(--transition); }
+.toc-box ol li a:hover { color: var(--bili-pink); text-decoration: underline; }
+
+/* ── 文章框架 ── */
+.article-detail-container { padding: 60px 0; }
+.article-detail {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px; box-shadow: var(--shadow);
+    padding: 50px; border: 1px solid rgba(255,255,255,0.3);
+    position: relative; overflow: hidden; animation: fadeIn 0.5s ease;
+}
+.article-detail::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(135deg, var(--bili-pink), var(--bili-blue));
+}
+.article-header {
+    text-align: center; margin-bottom: 40px; padding-bottom: 30px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+.article-number {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--bili-pink), var(--bili-blue));
+    color: white; padding: 8px 20px; border-radius: 20px;
+    font-size: 0.9rem; font-weight: 600; margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(251,114,153,0.3);
+}
+.article-title { font-size: 2.4rem; color: var(--text-primary); margin-bottom: 20px; line-height: 1.3; font-weight: 700; }
+.article-intro {
+    font-size: 1.2rem; color: var(--bili-blue); font-weight: 500;
+    margin-bottom: 25px; line-height: 1.5;
+    max-width: 800px; margin-left: auto; margin-right: auto;
+}
+.article-meta { display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 25px; flex-wrap: wrap; }
+.article-date { color: var(--text-secondary); font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+.article-date i { color: var(--bili-pink); }
+.article-tags { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px; }
+.article-tag {
+    background: rgba(251,114,153,0.1); color: var(--bili-pink);
+    padding: 6px 15px; border-radius: 15px; font-size: 0.85rem; font-weight: 500;
+    border: 1px solid rgba(251,114,153,0.2); transition: var(--transition); cursor: default;
+}
+.article-tag:hover { background: var(--bili-pink); color: white; transform: translateY(-2px); }
+
+/* ── 正文内容 ── */
+.article-content { font-size: 1.1rem; line-height: 1.8; color: var(--text-secondary); }
+.article-content h2 {
+    color: var(--text-primary); margin: 40px 0 15px; font-size: 1.8rem; font-weight: 600;
+    position: relative; padding-bottom: 10px;
+}
+.article-content h2::after {
+    content: ''; position: absolute; bottom: 0; left: 0; width: 60px; height: 3px;
+    background: linear-gradient(135deg, var(--bili-pink), var(--bili-blue)); border-radius: 3px;
+}
+.article-content h3 { color: var(--text-primary); margin: 25px 0 12px; font-size: 1.35rem; font-weight: 600; }
+.article-content p { margin-bottom: 20px; text-align: justify; }
+.article-content ul, .article-content ol { margin-left: 25px; margin-bottom: 20px; }
+.article-content li { margin-bottom: 8px; }
+.article-content hr { border: none; border-top: 2px solid rgba(251,114,153,0.25); margin: 35px 0; border-radius: 2px; }
+
+/* 引用块 */
+.article-content blockquote {
+    border-left: 4px solid var(--bili-pink);
+    padding: 18px 22px; margin: 25px 0;
+    background: rgba(251,114,153,0.05);
+    border-radius: 0 12px 12px 0;
+    color: var(--text-primary);
+}
+.article-content blockquote p { margin: 0; font-style: italic; }
+.article-content blockquote cite { display: block; margin-top: 8px; font-size: 0.9rem; color: var(--text-secondary); }
+
+/* 代码块 */
+.article-content pre {
+    background: linear-gradient(135deg, #2D2D30, #1E1E1E);
+    border-radius: 12px; padding: 25px; margin: 25px 0;
+    overflow-x: auto; border: 1px solid rgba(255,255,255,0.1);
+}
+.article-content pre code {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    color: #E8E8E8; font-size: 0.95rem; white-space: pre;
+}
+/* 行内代码 - 鼠标悬停揭示 */
+.article-content :not(pre) > code {
+    font-family: 'Monaco', 'Menlo', monospace;
+    color: transparent; font-size: 0.9em;
+    position: relative; display: inline-block; cursor: pointer;
+    border-radius: 4px; padding: 1px 6px; transition: color 0.2s;
+}
+.article-content :not(pre) > code::before {
+    content: attr(data-plain);
+    position: absolute; inset: 0;
+    background: #111; border-radius: 4px;
+    pointer-events: none; transition: opacity 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75em; color: #888; letter-spacing: 0.05em;
+}
+.article-content :not(pre) > code:hover { color: #E8E8E8; }
+.article-content :not(pre) > code:hover::before { opacity: 0; }
+
+/* highlight span */
+.article-content .hl { background: rgba(251,114,153,0.1); padding: 2px 7px; border-radius: 4px; color: var(--bili-pink); font-weight: 500; }
+.article-content .hl-blue { background: rgba(0,161,214,0.1); padding: 2px 7px; border-radius: 4px; color: var(--bili-blue); font-weight: 500; }
+
+/* ── 表格 ── */
+.article-content .table-wrap { overflow-x: auto; margin: 25px 0; border-radius: 14px; box-shadow: var(--shadow); }
+.article-content table { width: 100%; border-collapse: collapse; background: white; }
+.article-content thead th {
+    background: linear-gradient(135deg, var(--bili-pink), var(--bili-blue));
+    color: white; padding: 14px 18px; text-align: left; font-size: 0.95rem;
+}
+.article-content tbody tr { transition: background 0.2s; }
+.article-content tbody tr:nth-child(even) { background: rgba(0,161,214,0.04); }
+.article-content tbody tr:hover { background: rgba(251,114,153,0.06); }
+.article-content tbody td { padding: 13px 18px; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 0.95rem; vertical-align: middle; }
+.article-content tbody tr:last-child td { border-bottom: none; }
+
+/* 状态点 */
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.dot-green { background: var(--success); }
+.dot-yellow { background: var(--warning); }
+.dot-red { background: var(--danger); }
+.dot-blue { background: var(--info); }
+
+/* ── 徽章 ── */
+.badge {
+    display: inline-block; padding: 3px 10px; border-radius: 10px;
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.03em; vertical-align: middle;
+}
+.badge-pink { background: rgba(251,114,153,0.15); color: var(--bili-pink); border: 1px solid rgba(251,114,153,0.35); }
+.badge-blue { background: rgba(0,161,214,0.12); color: var(--bili-blue); border: 1px solid rgba(0,161,214,0.3); }
+.badge-green { background: rgba(52,199,89,0.12); color: #2da14b; border: 1px solid rgba(52,199,89,0.3); }
+.badge-orange { background: rgba(255,149,0,0.12); color: #c97500; border: 1px solid rgba(255,149,0,0.3); }
+.badge-gray { background: rgba(0,0,0,0.07); color: #666; border: 1px solid rgba(0,0,0,0.12); }
+
+/* ── 按钮组 ── */
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; align-items: center; }
+.btn {
+    padding: 10px 22px; border-radius: 22px; border: none; font-size: 0.95rem;
+    font-weight: 600; cursor: pointer; transition: var(--transition);
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+}
+.btn-primary { background: linear-gradient(135deg, var(--bili-pink), var(--bili-blue)); color: white; box-shadow: 0 4px 15px rgba(251,114,153,0.3); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(251,114,153,0.4); }
+.btn-outline { background: transparent; color: var(--bili-pink); border: 2px solid var(--bili-pink); }
+.btn-outline:hover { background: var(--bili-pink); color: white; transform: translateY(-2px); }
+.btn-ghost { background: rgba(0,0,0,0.06); color: var(--text-primary); }
+.btn-ghost:hover { background: rgba(0,0,0,0.12); transform: translateY(-1px); }
+.btn-success { background: linear-gradient(135deg, #34C759, #2eb350); color: white; box-shadow: 0 4px 12px rgba(52,199,89,0.3); }
+.btn-success:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(52,199,89,0.4); }
+.btn-danger { background: linear-gradient(135deg, #FF3B30, #c9190b); color: white; box-shadow: 0 4px 12px rgba(255,59,48,0.3); }
+.btn-danger:hover { transform: translateY(-2px); }
+.btn-sm { padding: 6px 14px; font-size: 0.85rem; border-radius: 14px; }
+.btn-lg { padding: 14px 32px; font-size: 1.1rem; border-radius: 28px; }
+.btn-disabled { opacity: 0.45; pointer-events: none; }
+
+/* ── 超链接样式 ── */
+.article-content a.link-default { color: var(--bili-blue); text-decoration: none; border-bottom: 1px dashed var(--bili-blue); transition: var(--transition); }
+.article-content a.link-default:hover { color: var(--bili-pink); border-bottom-color: var(--bili-pink); }
+.article-content a.link-card {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,161,214,0.07); border: 1px solid rgba(0,161,214,0.2);
+    border-radius: 10px; padding: 8px 16px; color: var(--bili-blue);
+    text-decoration: none; transition: var(--transition); font-size: 0.95rem;
+}
+.article-content a.link-card:hover { background: rgba(0,161,214,0.14); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,161,214,0.15); }
+.article-content a.link-ext::after { content: ' ↗'; font-size: 0.8em; opacity: 0.6; }
+
+/* ── 警告/提示框 ── */
+.callout {
+    border-radius: 12px; padding: 18px 22px; margin: 22px 0;
+    display: flex; gap: 14px; align-items: flex-start;
+}
+.callout .callout-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+.callout .callout-body { flex: 1; }
+.callout .callout-title { font-weight: 700; margin-bottom: 5px; font-size: 0.95rem; }
+.callout .callout-text { font-size: 0.93rem; line-height: 1.6; margin: 0; }
+.callout-info { background: rgba(0,122,255,0.08); border: 1px solid rgba(0,122,255,0.2); }
+.callout-info .callout-title, .callout-info .callout-icon { color: var(--info); }
+.callout-warning { background: rgba(255,149,0,0.08); border: 1px solid rgba(255,149,0,0.25); }
+.callout-warning .callout-title, .callout-warning .callout-icon { color: var(--warning); }
+.callout-danger { background: rgba(255,59,48,0.07); border: 1px solid rgba(255,59,48,0.2); }
+.callout-danger .callout-title, .callout-danger .callout-icon { color: var(--danger); }
+.callout-success { background: rgba(52,199,89,0.07); border: 1px solid rgba(52,199,89,0.2); }
+.callout-success .callout-title, .callout-success .callout-icon { color: var(--success); }
+.callout-pink { background: rgba(251,114,153,0.07); border: 1px solid rgba(251,114,153,0.25); }
+.callout-pink .callout-title, .callout-pink .callout-icon { color: var(--bili-pink); }
+
+/* ── 进度条 ── */
+.progress-list { list-style: none; margin: 20px 0; padding: 0; }
+.progress-list li { margin-bottom: 16px; }
+.progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.95rem; }
+.progress-track { background: rgba(0,0,0,0.08); border-radius: 8px; height: 10px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 8px; transition: width 1.2s cubic-bezier(.23,1,.32,1); }
+.pf-pink { background: linear-gradient(90deg, var(--bili-pink), #ff9fc3); }
+.pf-blue { background: linear-gradient(90deg, var(--bili-blue), #66d9ff); }
+.pf-green { background: linear-gradient(90deg, #34C759, #7ee89a); }
+.pf-orange { background: linear-gradient(90deg, #FF9500, #ffcc66); }
+.pf-gray { background: linear-gradient(90deg, #8e8e93, #c7c7cc); }
+
+/* ── 折叠区域 ── */
+details.spoiler {
+    border: 1px solid rgba(251,114,153,0.25);
+    border-radius: 12px; margin: 20px 0; overflow: hidden;
+}
+details.spoiler summary {
+    background: rgba(251,114,153,0.07); padding: 14px 20px;
+    cursor: pointer; font-weight: 600; color: var(--bili-pink);
+    list-style: none; display: flex; align-items: center; gap: 10px;
+    user-select: none; transition: background 0.2s;
+}
+details.spoiler summary::before { content: '▶'; font-size: 0.75rem; transition: transform 0.2s; }
+details.spoiler[open] summary::before { transform: rotate(90deg); }
+details.spoiler summary:hover { background: rgba(251,114,153,0.13); }
+details.spoiler .spoiler-body { padding: 18px 22px; font-size: 0.97rem; line-height: 1.7; color: var(--text-secondary); }
+
+/* ── 卡片网格 ── */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin: 22px 0; }
+.card {
+    background: white; border-radius: 14px; padding: 22px 18px;
+    box-shadow: var(--shadow); transition: var(--transition);
+    border: 1px solid rgba(0,0,0,0.06);
+    display: flex; flex-direction: column; gap: 10px;
+}
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.card-icon { font-size: 2rem; }
+.card-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+.card-desc { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
+
+/* ── 图表区 ── */
+.chart-wrap {
+    background: white; border-radius: 14px; padding: 24px;
+    box-shadow: var(--shadow); margin: 22px 0;
+    border: 1px solid rgba(0,0,0,0.06);
+}
+.chart-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; }
+canvas { display: block; max-width: 100%; }
+
+/* 手绘风 SVG 图表包裹 */
+.svg-chart-wrap {
+    background: white; border-radius: 14px; padding: 20px;
+    box-shadow: var(--shadow); margin: 22px 0; overflow-x: auto;
+}
+
+/* ── 键盘按键 ── */
+kbd {
+    display: inline-block; background: #f5f5f5;
+    border: 1px solid #ccc; border-radius: 5px;
+    padding: 2px 8px; font-family: monospace; font-size: 0.85rem;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.2); color: #333;
+}
+
+/* ── 图片区 ── */
+.article-image-container { text-align: center; margin: 30px 0; }
+.article-content img, .article-img {
+    max-width: 100%; height: auto; border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1); display: block; margin: 0 auto;
+}
+/* 竖版长截图（手机截图、聊天记录）：限高，避免占满整屏；点击可放大 */
+.article-content img.shot-tall { max-height: 680px; width: auto; cursor: zoom-in; }
+/* 宽幅图（热力图、表格截图）：铺满内容宽度 */
+.article-content img.shot-wide { width: 100%; }
+.image-caption {
+    text-align: center; font-size: 0.9rem; color: var(--text-secondary);
+    margin-top: 12px; font-style: italic;
+}
+
+/* ── 音视频 ── */
+.article-audio-container { text-align: center; margin: 30px 0; }
+.article-audio-container .audio-player-container { max-width: 500px; margin: 0 auto; }
+
+/* ── PDF 阅读器 ── */
+.pdf-reader-wrap {
+    background: white; border-radius: 16px; box-shadow: var(--shadow);
+    border: 1px solid rgba(0,0,0,0.06); margin: 22px 0; overflow: hidden;
+}
+.pdf-reader-toolbar {
+    background: linear-gradient(135deg, rgba(251,114,153,0.08), rgba(0,161,214,0.08));
+    border-bottom: 1px solid rgba(0,0,0,0.07);
+    padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+}
+.pdf-reader-toolbar .pdf-upload-label {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: linear-gradient(135deg, var(--bili-pink), var(--bili-blue));
+    color: white; padding: 8px 18px; border-radius: 20px; cursor: pointer;
+    font-size: 0.9rem; font-weight: 600; transition: var(--transition);
+    box-shadow: 0 3px 10px rgba(251,114,153,0.25); white-space: nowrap;
+}
+.pdf-reader-toolbar .pdf-upload-label:hover { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(251,114,153,0.35); }
+.pdf-reader-toolbar input[type="file"] { display: none; }
+.pdf-url-row { display: flex; flex: 1; gap: 8px; min-width: 0; }
+.pdf-url-input {
+    flex: 1; border: 1px solid rgba(0,0,0,0.15); border-radius: 20px;
+    padding: 8px 16px; font-size: 0.88rem; outline: none; transition: border-color 0.2s;
+    min-width: 0; font-family: inherit;
+}
+.pdf-url-input:focus { border-color: var(--bili-blue); }
+.pdf-url-btn {
+    background: rgba(0,161,214,0.1); border: 1px solid rgba(0,161,214,0.3);
+    color: var(--bili-blue); border-radius: 20px; padding: 8px 16px;
+    font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: var(--transition); white-space: nowrap;
+}
+.pdf-url-btn:hover { background: var(--bili-blue); color: white; }
+.pdf-page-ctrl {
+    display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--text-secondary); margin-left: auto;
+}
+.pdf-page-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15);
+    background: white; cursor: pointer; font-size: 1rem; display: flex; align-items: center;
+    justify-content: center; transition: var(--transition); color: var(--text-primary);
+}
+.pdf-page-btn:hover { background: var(--bili-pink); color: white; border-color: var(--bili-pink); }
+.pdf-page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.pdf-zoom-btn {
+    background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 14px; padding: 5px 10px; cursor: pointer; font-size: 0.85rem;
+    transition: var(--transition); color: var(--text-primary);
+}
+.pdf-zoom-btn:hover { background: rgba(251,114,153,0.15); }
+.pdf-canvas-area {
+    background: #f0f0f0; min-height: 400px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 20px; position: relative; overflow: auto;
+}
+.pdf-canvas-area canvas { box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-radius: 4px; display: block; }
+.pdf-placeholder {
+    text-align: center; color: #999; font-size: 1rem; user-select: none;
+}
+.pdf-placeholder i { font-size: 3rem; margin-bottom: 14px; display: block; opacity: 0.4; }
+.pdf-status-bar {
+    background: rgba(0,0,0,0.03); border-top: 1px solid rgba(0,0,0,0.06);
+    padding: 8px 18px; font-size: 0.82rem; color: var(--text-secondary);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.pdf-err { color: #c9190b; font-size: 0.88rem; }
+
+/* ── 分割线 ── */
+.divider-text {
+    display: flex; align-items: center; gap: 14px;
+    margin: 30px 0; color: var(--text-secondary); font-size: 0.9rem;
+}
+.divider-text::before, .divider-text::after {
+    content: ''; flex: 1; border-top: 1px solid rgba(0,0,0,0.12);
+}
+
+/* ── 分享 & 图片放大弹窗（继承） ── */
+.share-btn {
+    background: linear-gradient(135deg, var(--bili-pink), var(--bili-blue));
+    color: white; border: none; padding: 12px 25px; border-radius: 25px;
+    font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition);
+    display: inline-flex; align-items: center; gap: 10px; margin: 30px auto;
+    box-shadow: 0 4px 15px rgba(251,114,153,0.3);
+}
+.share-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(251,114,153,0.4); }
+.share-modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); display: none; justify-content: center;
+    align-items: center; z-index: 10000;
+}
+.share-modal.active { display: flex; }
+.share-modal-content {
+    background: white; border-radius: 20px; padding: 40px; max-width: 500px; width: 90%;
+    position: relative; animation: slideUp 0.3s ease; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+.share-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+.share-modal-title { font-size: 1.5rem; font-weight: 600; color: var(--text-primary); }
+.share-close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-secondary); transition: var(--transition); }
+.share-close-btn:hover { color: var(--bili-pink); }
+.share-text {
+    background: rgba(251,114,153,0.1); border: 1px solid rgba(251,114,153,0.3);
+    border-radius: 12px; padding: 15px; margin-bottom: 25px;
+    font-size: 1rem; line-height: 1.6; color: var(--text-primary); word-break: break-all;
+}
+.share-actions { display: flex; gap: 15px; flex-wrap: wrap; }
+.share-copy-btn {
+    background: linear-gradient(135deg, var(--bili-pink), var(--bili-blue));
+    color: white; border: none; padding: 12px 25px; border-radius: 12px;
+    font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition);
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.share-copy-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(251,114,153,0.3); }
+.share-copy-btn.copied { background: linear-gradient(135deg, #00cc66, #00b359); }
+.share-close-modal-btn {
+    background: rgba(0,0,0,0.1); color: var(--text-primary); border: none;
+    padding: 12px 25px; border-radius: 12px; font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: var(--transition); flex: 1;
+}
+.share-close-modal-btn:hover { background: rgba(0,0,0,0.15); }
+.image-zoom-modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9); display: none; justify-content: center;
+    align-items: center; z-index: 10001; cursor: zoom-out;
+}
+.image-zoom-modal.active { display: flex; }
+.image-zoom-modal img { max-width: 95%; max-height: 95%; border-radius: 8px; box-shadow: 0 10px 50px rgba(0,0,0,0.5); }
+.image-zoom-close { position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer; z-index: 10002; }
+.image-zoom-close:hover { color: var(--bili-pink); }
+
+/* ── 页脚 ── */
+footer {
+    background: linear-gradient(135deg, var(--text-primary), #2D2D2F);
+    color: white; text-align: center; padding: 50px 0 30px;
+    margin-top: 80px; position: relative; overflow: hidden;
+}
+footer::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(135deg, var(--bili-pink), var(--bili-blue));
+}
+.footer-content { position: relative; z-index: 2; }
+.footer-logo { font-size: 1.8rem; font-weight: 700; margin-bottom: 20px; color: var(--bili-pink); }
+footer p { margin-bottom: 15px; opacity: 0.9; font-size: 1.05rem; }
+
+/* ── 动画 ── */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── 滚动条 ── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
+::-webkit-scrollbar-thumb { background: linear-gradient(135deg, var(--bili-pink), var(--bili-blue)); border-radius: 4px; }
+
+
+
+
+
+
+/* ── 响应式 ── */
+@media (max-width: 768px) {
+    .article-detail { padding: 30px; }
+    .article-title { font-size: 1.8rem; }
+    .article-intro { font-size: 1.1rem; }
+    .article-content { font-size: 1rem; }
+    .article-content h2 { font-size: 1.5rem; }
+    .btn-row { gap: 8px; }
+    .card-grid { grid-template-columns: 1fr 1fr; }
+    
+}
+@media (max-width: 480px) {
+    .article-detail { padding: 20px; }
+    .article-title { font-size: 1.5rem; }
+    .article-meta { flex-direction: column; gap: 8px; }
+    .card-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+    <!-- IP 地理检测（美国用户拒绝访问） -->
+    <script src="/geo-check.js"></script>
+    <!-- HTTP 检测与提示 -->
+    <script>
+        (function() {
+            function checkHTTP() {
+                if (window.location.protocol === 'http:') {
+                    var urlSpan = document.getElementById('currentHttpUrl');
+                    if (urlSpan) urlSpan.textContent = window.location.href;
+                    var overlay = document.getElementById('httpWarningOverlay');
+                    if (overlay) overlay.style.display = 'flex';
+                }
+            }
+            function switchToHTTPS() {
+                var url = window.location.href;
+                url = url.replace(/^http:/i, 'https:');
+                window.location.href = url;
+            }
+            function continueHTTP() {
+                var overlay = document.getElementById('httpWarningOverlay');
+                if (overlay) overlay.style.display = 'none';
+            }
+            window.switchToHTTPS = switchToHTTPS;
+            window.continueHTTP = continueHTTP;
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', checkHTTP);
+            } else {
+                checkHTTP();
+            }
+        })();
+    </script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TR4FT7JPDZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-TR4FT7JPDZ');
+</script>
+<!-- GA4 统一埋点模块 -->
+<script src="../../../assets/js/gtag-config.js"></script>
+
+  <script src="/js/js/svg-icons.js" defer></script>
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="7c64c1b7-5571-40ec-9a62-576686340c0b"></script>
+    <link rel="stylesheet" href="../../../css/css/blog-share.css">
+    <!-- 全站面包屑导航（自动渲染，勿删） -->
+    <link rel="stylesheet" href="../../../css/css/breadcrumb.css">
+    <script defer src="../../../js/js/breadcrumb.js"></script>
+    <!-- Open Graph / 社交分享预览 -->
+    <!-- 结构化数据: BlogPosting -->
+    
+    <!-- Open Graph / 社交分享预览 -->
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="反对偷拍 - 发声">
+    <meta property="og:description" content="一双摆在酒店门口的高跟鞋，在群聊截图里引发了整个群的集体意淫。MaskPark：10 万人围观、最多 90 万人的偷拍群组，入群门槛是上交身边女性的照片。这不是一群变态，是一条完整的流水线——而我们至今没有偷拍罪。">
+    <meta property="og:url" content="https://ciallo0721-cmd.top/blog/生活/95/">
+    <meta property="og:site_name" content="ciallo0721-cmd">
+    <meta property="og:image" content="https://ciallo0721-cmd.top/og-image.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="反对偷拍 - 发声">
+    <meta name="twitter:description" content="一双摆在酒店门口的高跟鞋，在群聊截图里引发了整个群的集体意淫。MaskPark：10 万人围观、最多 90 万人的偷拍群组，入群门槛是上交身边女性的照片。这不是一群变态，是一条完整的流水线——而我们至今没有偷拍罪。">
+
+    <!-- 结构化数据: BlogPosting -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "反对偷拍 - 发声",
+      "description": "一双摆在酒店门口的高跟鞋，在群聊截图里引发了整个群的集体意淫。MaskPark：10 万人围观、最多 90 万人的偷拍群组，入群门槛是上交身边女性的照片。这不是一群变态，是一条完整的流水线——而我们至今没有偷拍罪。",
+      "author": {
+        "@type": "Person",
+        "name": "ciallo0721-cmd"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "ciallo0721-cmd"
+      },
+      "mainEntityOfPage": "https://ciallo0721-cmd.top/blog/生活/95/",
+      "image": "https://ciallo0721-cmd.top/og-image.png",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02"
+    }
+    </script>
+</head>
+<body>
+<!-- 导航栏 -->
+    <nav>
+        <div class="container nav-container">
+            <a href="../../../index.html" class="logo">
+                <i class="fas fa-gamepad"></i> 开发者ciallo0721-cmd的空间
+            </a>
+            <a href="../../../index.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i> 返回首页
+            </a>
+        </div>
+    </nav>
+
+    <!-- 文章内容 -->
+    <main class="container article-detail-container">
+        <article class="article-detail">
+
+            <!-- ── 文章头 ── -->
+            <header class="article-header">
+                <div class="article-number">生活</div>
+                <h1 class="article-title">反对偷拍 - 发声</h1>
+                <p class="article-intro">一双摆在酒店门口的高跟鞋，在群聊截图里引发了整个群的集体意淫。MaskPark：10 万人围观、最多 90 万人的偷拍群组，入群门槛是上交身边女性的照片。这不是一群变态，是一条完整的流水线——而我们至今没有偷拍罪。</p>
+                <div class="article-meta">
+                    <div class="article-date"><i class="far fa-calendar"></i> 发布日期：<span>2026-12-02</span></div>
+                    <div class="article-date"><i class="far fa-clock"></i> 阅读时间：<span>约30分钟</span></div>
+                </div>
+                <div class="article-tags">
+                    <span class="article-tag">偷拍</span>
+                    <span class="article-tag">MaskPark</span>
+                    <span class="article-tag">隐私保护</span>
+                    <span class="article-tag">数字性暴力</span>
+                    <span class="article-tag">社会观察</span>
+                    <span class="article-tag">法律</span>
+                </div>
+            </header>
+
+            <!-- ── 目录 ── -->
+            <nav class="toc-box" aria-label="文章目录">
+                <h4><i class="fas fa-list-ul"></i> &nbsp;目录</h4>
+                <ol>
+<li><a href="#_1">十万双眼睛，和一间关不掉的房间</a></li>
+<li><a href="#_2">一、它是怎么被撕开的</a></li>
+<li><a href="#_3">二、这不是"一群变态"，是一条完整的流水线</a></li>
+<li><a href="#_4">三、法律为什么追不上</a></li>
+<li><a href="#_5">四、那些真正在做事的人</a></li>
+<li><a href="#_6">五、为什么这件事值得写</a></li>
+<li><a href="#_7">六、结尾：怎么发声</a></li>
+<li><a href="#_8">注释与参考</a></li>
+</ol>
+            </nav>
+
+            <div class="article-content">
+<blockquote>
+<p><strong>写在前面</strong>
+连续四期锐评李雪之后，这期换个性质：不讲极端权，不锐评任何具体的人。这期发声。
+先说清楚三件事：一，我开了代理，上了外网查资料，部分信息来自维基百科、境外媒体和论坛存档；二，这个事件本身的数字口径就互相打架，有些地方可能不准，我会尽量把不确定的地方标出来；三，本文只引用媒体报道过的事实与截图，不传播、不描述任何偷拍影像内容——所有截图都经过打码处理，评论区别问链接，问了也没有。</p>
+</blockquote>
+<h2 id="_1">十万双眼睛，和一间关不掉的房间</h2>
+<p>一双摆在酒店门口的高跟鞋，在群聊截图里引发了整个群的集体意淫。</p>
+<p>这是 MaskPark 事件里被媒体反复引用的一个细节。一双鞋而已——没有人，没有影像，只是一双鞋。但它足够让屏幕另一端的上万人开始幻想这双鞋的主人此刻正在做什么。</p>
+<p>这件事最让人后颈发凉的地方就在这里：<strong>你不需要做错任何事，甚至不需要出现，只需要存在于这个世界，就可能成为某个群组里被转发、被估价、被交换的"素材"。</strong></p>
+<div style="max-width:420px">
+<img class="shot-tall zoomable" src="images/image.png" alt="MaskPark 相关群聊截图（网络流传，经媒体转引，人物已打码）">
+</div>
+<div class="image-caption">图1：网络流传的群聊截图（经媒体转引，画面已打码）。有人把镜头对准自己家里睡觉的亲人，群里其他人的反应是"给看看呗"。这类对话在群里是日常。</div>
+
+<h2 id="_2">一、它是怎么被撕开的</h2>
+<p>2025 年 7 月 18 日和 23 日，"境外论坛散播大量女性私密照""超 10 万人偷拍群组曝光"两次登上微博热搜。源头是《南方都市报》7 月 25 日的独家报道：一个叫 <strong>MaskPark 树洞论坛</strong>的 Telegram 频道群组。</p>
+<p>先把基本盘摆出来：</p>
+<ul>
+<li>成员以中国男性为主，总规模超 10 万人；下设至少 20 个细分群组，主题全部与色情内容相关。</li>
+<li>内容分两类：一类是各地公共场所（地铁、商场、试衣间、卫生间、教室）与私密空间（家中、酒店）的偷拍影像；另一类更让人齿冷——群成员<strong>主动上传身边人的隐私照</strong>。前女友、现女友、妻子、女同事、女儿，甚至母亲。</li>
+<li>群内有一套暗语体系："双向"意思是互相交换手里掌握的私密素材，"试探"是指在曝光受害者信息后，鼓励其他成员去联系、骚扰受害者。</li>
+<li><strong>入群门槛之一，就是"上交"身边女性的照片。</strong></li>
+<li>群内出现过父亲偷拍女儿、丈夫偷拍妻子私密照的案例。对他们而言，伴侣和亲人只是可以炫耀、分享、交易的"资源"。</li>
+</ul>
+<p>关于规模，要把丑话说在前面：<strong>数字口径是打架的</strong>。最大群组"90 万人"最早出自南方都市报的报道，同一篇报道里还有"订阅者最多的群组有 22 万"的说法；2026 年 7 月有媒体口径是"超 31 万订阅者、总用户数或超 60 万"；香港 01 的整合报道直接用了"涉 90 万受害者"。中文维基百科的 MaskPark 条目甚至为"10 万人"这个数字专门标注了争议。</p>
+<p>我倾向这样说：<strong>到底是 10 万还是 90 万，我们可能永远不会有准确答案——而数字本身众说纷纭这件事，就是问题的一部分。</strong>连"有多少人在看"都查不清，你想想追责得有多难。</p>
+<p>曝光的过程也值得记一笔。一位受害者 D 女士是这么发现自己"上榜"的：今年 5 月，她收到一条陌生私信，对方声称持有她的私密视频和照片。她起初以为是骚扰，对方甩过来一个链接："不相信就自己看。"点开，是 Telegram 频道，她的照片和视频就挂在 MaskPark 树洞论坛的群组里——上传者是她前男友，在亲密接触时偷拍的，连同她的社交账号一起散播了出去。</p>
+<p>据她观察，这个群 5 月初显示 8 万多人，到 6 月底事件曝光前已经超过 10 万——<strong>不到两个月，净涨两万人</strong>。7 月 24 日，最大群组被关停。但关停的只是最大的那个：卖针孔摄像头的群没封，很多小群依然活着；运营者早备好了"防走丢"备份链接，热搜一出就迅速改名隐匿、让备份链接失效，动作熟练得像是演练过很多遍。</p>
+<h2 id="_3">二、这不是"一群变态"，是一条完整的流水线</h2>
+<p>如果 MaskPark 只是几百个变态躲在角落里抱团，事情反而简单。真正的问题是：它背后站着一整条产业。</p>
+<div style="max-width:420px">
+<img class="shot-tall zoomable" src="images/image-2.png" alt="群内流传的针孔摄像头价目表（网络流传，经媒体转引）">
+</div>
+<div class="image-caption">图2：网络流传的群内针孔摄像头价目表（经媒体转引）。DIY 模组 400 元、香薰 700 元、充电宝 800 元、苹果手表 900 元、小米手机 1100 元——偷拍设备像超市货架一样明码标价。</div>
+
+<p><strong>先看视频去了哪里。</strong>《澎湃新闻》"湃客·有数"统计过偷拍影像的流向：33.3% 用于满足个人私欲，29.2% 用于敲诈被偷拍者，剩下的 37.5% 被用于传播与售卖——流向黄色社区、黄色网站、社群、网盘群、朋友圈和直播平台。也就是说，<strong>超过三分之一的偷拍不是为了"自己看"，而是商品。</strong></p>
+<p><strong>再看地域。</strong>反偷拍博主"追鼠记"跑了三年，他的结论是：全国 34 个省级行政区都有偷拍，"除了普通人进不去的政府涉密部门，没有哪里是安全的"。经济越发达的地区偷拍越多，理由冷得让人不舒服——那些地方聚集的"优质女性"更多。他每条曝光视频都带同一句话：<strong>"中国至少有 14 万人被永久偷拍记录。"</strong>而且近三年不减反增：展示偷拍视频的色情网站变多了，画质还越来越清晰。</p>
+<p><strong>然后是分工。</strong>2026 年 2 月，BBC 推出调查纪录片《暗处的镜头：中国酒店偷拍视频黑市》，卧底 18 个月，把这条链拆开给你看：</p>
+<ul>
+<li><strong>上游·设备</strong>：深圳华强北，2500 元能买两套可联网直播的针孔摄像头，伪装成打火机、充电宝、插座、烟感、排气扇，镜头只有橡皮擦大小。 BBC 记者实测过某酒店排气扇里的摄像头，市面上的廉价探测器全程没报警。</li>
+<li><strong>中游·装机</strong>：三种模式。酒店老板直营，全房布控长期收割；专业装机工，伪装成保洁或维修，10 分钟装一台，报酬 300 到 800 元，公开招聘信息里安装人员月薪上万；还有"跑单"散客——开房、装机、退房，换个城市换家酒店继续，不留痕迹。</li>
+<li><strong>下游·卖片</strong>：上游"机主"掌控着超过 180 家酒店、500 多个机位；中游代理从机主手里买"频道访问权"，在 Telegram 建群卖会员，一单 450 元一个月，可看实时直播加回溯。片中有代理 18 个月赚了 16 万元——普通工人年收入的 3 到 4 倍。</li>
+<li><strong>直播化</strong>：不再是"录了再看"，而是实时直播加 24 小时云录归档。BBC 监测到某站点 7 个月里持续盯着 54 个隐藏机位，大部分处于实时直播状态。入住率高的时候，上千人围观同一个房间。</li>
+<li><strong>支付</strong>：比特币、USDT，跨境结算，追不到人。</li>
+</ul>
+<p>为什么偷拍比拍正常的片子"划算"？追鼠记一句话概括：<strong>"低成本、高收益，一次拍摄可以多次售卖。"</strong>正常色情内容要演员、要场地、要制作；偷拍只需要一个几百块的摄像头加一个不知道自己被拍的人。</p>
+<p>至于买家自己怎么想，BBC 片子里有两位受访者留下了堪称教科书级别的自我开脱。金融从业者 James 说："我不觉得内疚，因为我不是发布或者制作这些内容的人。我更像是在看杂志，如果我不喜欢那一页就翻页，直到找到让我感兴趣的为止。"另一位订阅者 Eric 说，偷拍片的吸引力在于"当事人并不知道自己被偷拍了"，"传统色情片很做作、很假，偷拍是写实的"。</p>
+<p>这两段话我建议你多读两遍。<strong>"我只是看看""我又没拍"</strong>——这就是这条产业链上数量最庞大的一群人给自己的定位：我只是浏览，我只是付费，我只是喜欢真实。没有买家就没有卖家，这句话在哪个市场都成立，包括这个。每一笔 450 元的月费，都是给下一个针孔摄像头的定金。</p>
+<p>顺带一提，还有更日常的版本：以"街拍艺术""穿搭记录"为名蹲点网红街区的博主，镜头专盯穿短裙的年轻女性，照片转头进色情论坛。维权时对方一句"公共场所拍摄不违法"就能把责任推得干干净净。偷拍从来没有消失，它只是换了一层更体面的皮。</p>
+<h2 id="_4">三、法律为什么追不上</h2>
+<p>这一节可能是全文最让人无力的一部分，因为结论是：<strong>我们其实没有"偷拍罪"。</strong></p>
+<p>偷拍行为本身，只违反《治安管理处罚法》。2026 年 1 月 1 日起施行的新修订版第 50 条第（六）项：偷窥、偷拍、窃听、散布他人隐私的，处 5 日以下拘留或者 1000 元以下罚款；情节较重的，处 5 日以上 10 日以下拘留，可以并处 1000 元以下罚款。</p>
+<p>两个数字记一下：<strong>拘留 5 天，罚款 1000 块，封顶。</strong></p>
+<p>更荒唐的是时效。新法第 25 条规定，违反治安管理行为<strong>在 6 个月内没有被公安机关发现的，不再处罚</strong>。北京千千律师事务所的律师汪姝文说，她接到过加害者所有影像都摄于 6 个月之前、警方以"已过追究时效"不予处理的案例。她原话是：</p>
+<blockquote>
+<p>偷拍本身就非常难以发现，女性自己都不知道被偷拍了，那么只要偷拍后 6 个月内不被发现，就可以逃脱法律惩罚。这是非常不合理的。</p>
+</blockquote>
+<p>想想这意味着什么：偷拍这件事的受害者<strong>大概率根本不知道自己被拍了</strong>，而法律给加害者的豁免窗口，恰好就是"受害者不知道"的这段时间。只要撑过 6 个月，就安全了。这不是漏洞，这是给偷拍者的免死金牌。</p>
+<p>要入刑，门槛更高。非法使用窃听窃照专用器材罪要求造成"严重后果"——司法实践中通常指被害人精神失常、自杀或自残，或者偷拍内容被大规模传播造成毁灭性的社会评价贬损。换句话说，<strong>得先毁掉一个人，才够得上追责的起点。</strong>侵犯公民个人信息罪有条数门槛，针对特定个人的偷拍常常因为数量不足而难以入刑。中国政法大学刑事司法学院教授谢澍的评价是八个字：<strong>"立法较严，执法司法实效有限。"</strong></p>
+<p>然后是最刺人的一层：<strong>受害者要先证明自己是受害者。</strong></p>
+<p>汪姝文律师的判断很直白：MaskPark 事件里很难定位到受害人，这就缺乏了主动启动程序的人；就算有受害人，也很难定位到加害人的身份。警方通常会要求你至少提供加害人位置和身份的大概信息——单凭一张截图，很难调动基层的办案积极性。</p>
+<p>一个具体的量级感受一下：2026 年 4 月，上海一名女性在商场被偷拍，三个月后派出所通知抓到了人。处理结果呢？依据《治安管理处罚法》，<strong>罚款 300 元。</strong>偷拍者不服，申请行政复议，被驳回。</p>
+<p>300 块。和图2那张价目表对照着看：一个充电宝伪装的针孔摄像头 800 块。<strong>被罚的钱，买不到一台设备。</strong></p>
+<div style="max-width:420px">
+<img class="shot-tall zoomable" src="images/image-1.png" alt="群内交易信息截图（网络流传，经媒体转引，画面已打码）">
+</div>
+<div class="image-caption">图3：网络流传的另一张群聊截图（经媒体转引，画面已打码）。"用前女友、女友、老婆换钱来"——亲密关系在这里被明码标价，成了可交换的商品。</div>
+
+<p>专家和立法者其实开过药方，列在这里，看得到却还没落地：</p>
+<ul>
+<li>清华大学法学院教授劳东燕认为 MaskPark 的恶劣程度甚至超过韩国 N 号房，建议借鉴日韩立法，在刑法中新增涉性与个人隐私保护的独立罪名。她还有一句话我特别想抄在这里：<strong>"我不赞成谈被害预防，这等于把防止偷拍的责任放到被害人身上了。"</strong></li>
+<li>全国政协委员许礼进在 2026 年两会上建议：增设"侵犯公民隐私罪"或"偷窥罪"；社交平台建"偷拍关键词库"与 AI 图像识别系统；明确酒店、商场、公共卫生间等场所须配备专业防偷拍设备并公示检测结果；生产端建立芯片级溯源，销售端屏蔽"隐形""免驱动""卧室可用"这类敏感词。</li>
+<li>谢澍建议降低"严重后果"的认定标准，把"造成被害人重大精神痛苦或社会评价显著贬损"纳入考量。</li>
+<li>有律师把现状总结为六个字：<strong>"后端严，前端松"</strong>——现行法律没有独立的偷拍罪，单纯偷拍不入刑，等它能入刑的时候，伤害早就发生了。</li>
+</ul>
+<p>对照一下别人是怎么做的。韩国在 N 号房事件后修法，<strong>偷拍行为本身就构成犯罪</strong>。2025 年 3 月，韩国警方首次依据 Telegram 提供的信息逮捕了一名网络性犯罪群聊的主要操作者，受害者达 234 人；同年 5 月又抓了一名制作传播深度伪造图像的高中生及团伙其他 23 人。美国那边，CNN 记者把违规群组通报给 Telegram 后，群组立即被删除。民间独立媒体"自由娜拉"对此的批评只有一句话，但我认为这是全文最重的一句：</p>
+<blockquote>
+<p><strong>别再说 Telegram 查不了，关键是不想查。</strong></p>
+</blockquote>
+<h2 id="_5">四、那些真正在做事的人</h2>
+<p>骂完制度，得留一节给具体的人——因为制度跑得慢的时候，是一群普通人在补位。</p>
+<p><strong>追鼠记</strong>，本名周宁河，福建人。2022 年，他亲属住地附近的水上乐园出现了偷拍视频。他的原话："我害怕有一天自己的家人也出现在这种网站上。"从那天起他开始全职反偷拍，三年间收集上千条偷拍视频及证据，走过重庆、合肥、山东、湖南、贵州，<strong>协助警方立案、侦破十多起案件，牵出上万条偷拍视频</strong>。</p>
+<p>代价也一并列出来：个人信息被"开盒"——住址、手机号、人脸全被扒出来挂到网上；一天收到 130 多条骚扰短信；境外群里有人提议众筹花钱找人威胁他，有人说要<strong>众筹 10 万买他一条命</strong>。他的曝光账号还反复被平台误判为"涉嫌淫秽色情"——讽刺到荒诞：反偷拍的内容，因为提到了偷拍场所的名字，被以侵权名义投诉下架。</p>
+<p>他的战果包括：2026 年 4 月促成合肥一家民宿针孔摄像头案两名嫌疑人被刑拘；2026 年 7 月暗访成都部分酒店和景区公厕，7 月 21 日成都公安在问政平台回应已抓获涉案嫌疑人并刑拘，同时排查全市酒店民宿、查获拆除多套设备。因他举报破获的案子还有一串：某小学厕所偷拍数百名小学生隐私视频案（涉案人员已被逮捕）、安徽某大学城民宿案、重庆某温泉酒店更衣室案、天津某医院男护士案。</p>
+<p>警方层面也不是没动作。2025 年 8 月起，公安部统一部署，多地公安机关对一条窃听窃照违法犯罪链条全面收网，<strong>对 124 名犯罪嫌疑人采取刑事强制措施</strong>，捣毁全部制售窝点，全量拆除了该团伙装进酒店房间的偷拍摄像头。</p>
+<p>还有那些决定不再沉默的受害者，每个人的遭遇都值得被记住：</p>
+<ul>
+<li><strong>阿柒</strong>，22 岁，2026 年 4 月 29 日在广西河池一个高速服务区公厕里，发现隔板下有部倒置的手机正对着自己。报警后次日人被抓获——<strong>行政拘留 5 日</strong>。她说："拘留 5 天的处罚太轻了，我觉得不公平，凭什么他们给我们造成这么大的伤害，代价却这么小？"对方提出当面道歉加赔钱，她拒绝了："我不要赔偿，也不接受道歉，只求依法严惩。"</li>
+<li><strong>杨女士</strong>，2026 年 4 月 17 日晚，深圳华强北一栋没有门禁的写字楼女厕。23 岁涉案男子被抓——<strong>行政拘留 5 日</strong>。此后她"每次在外面上厕所都会担心有没有偷拍者、有没有针孔摄像头"。</li>
+<li><strong>小葱</strong>，华北某城市。男同事多次潜入女厕偷拍并尾随，2025 年 2 月她联合几名女同事全程录像取证、将其堵截。警方在其网盘里查获数百条偷拍视频，包含她与至少 6 名女同事的露脸私密视频——<strong>行政拘留 10 日</strong>，民事诉讼判赔 6000 元精神损害费。她最终因为创伤离职，现在转做反偷拍志愿者，接手过十几名受害者。她对判决的评价只有四个字："还是太轻。"</li>
+<li><strong>荼宴</strong>，化名。成都一家网红打卡店的厕所偷拍视频连同受害者信息被传播、售卖，2026 年 5 月 26 日警方通报：钟某某以牟利为目的私自安装摄录设备，已被批捕；另一人取保候审。但直到 6 月，色情网站上仍有人在<strong>悬赏更多受害者信息，金额高至万元</strong>。她为了找证据去浏览那些网站，事后说："3 天我只吃了九个饺子，这一段时间我瘦了有十来斤。"</li>
+<li>还有一位上海商场案的当事人 Z，2026 年 4 月被偷拍，三个月后抓到人，罚款 300 元。她说："官方应该需要告诉我们，这种情况是很容易抓到人的。如果更多人知道，她们会勇敢地站出来报案。"</li>
+</ul>
+<p>把这几个人放在一起看，你会发现一个共同的结局：<strong>抓到了，罚了，但轻到近乎嘲讽。</strong>而她们每一个人，都要先趟过羞耻感、二次伤害、漫长的取证，才换来一个"5 日拘留"。</p>
+<h2 id="_6">五、为什么这件事值得写</h2>
+<p>写到这里，我想回答一个问题：这事热度已经过去一年多了，为什么现在还要写？</p>
+<p>因为热度退了，事情没退。</p>
+<p><strong>第一，它摧毁的是"安全感"本身。</strong>台北妇女救援基金会统计过，22% 到 27% 的偷拍来自现任或前任伴侣。受害者的第一反应往往不是愤怒，是自我审查——"我不过是穿了套头衫和 Legging 而已啊，难道很暴露吗？"美国堪萨斯大学有个展览叫"What were you wearing?"，展出性侵受害者当时所穿衣物的复制品：牛仔裤、校服、宽松卫衣、儿童睡衣，全是日常衣服。展览想说的和 MaskPark 群聊里那双高跟鞋说的是同一件事：<strong>暴力的根源在施暴者，跟受害者穿了什么、出现在哪里，没有任何关系。</strong></p>
+<p><strong>第二，伤害是无限期的。</strong>台北妇援会有个判断我记到现在：对数字性暴力的被害人而言，创伤不只存在于事发当下——影像是否被保存、是否可能被复制、未来会不会再次被散布和辨认，这种长期且持续的不确定性，才是真正压在人头上的东西。BBC 片中那对受害情侣的女方说，"同事、家人、陌生人可能都看过"，两人关系破裂，出门永远戴帽子遮脸。视频删得掉吗？删不掉。云盘里有，别人的硬盘里有，下载过的无数个匿名账号里都有。</p>
+<p><strong>第三，AI 换脸正在给偷拍者递刀。</strong>现在受害者拿出现实证据，对方多了一个新话术：这是 AI 换脸的，不是我拍的。一位受害者的反驳值得留下："所有人都是受害者，相当于没有人是受害者——这是不正确的。"技术越进步，取证越困难，这条伤害链反而越安全。</p>
+<p><strong>第四，也是我觉得最需要写下来的：受害者还要承受污名化。</strong>2023 年，《南方周末》报道过一名女学生，她怀疑自己在地铁被偷拍，查看了对方手机没找到照片，心里不忿，把对方没打码的照片发上网——结果被对方家属以"造谣"名义要求道歉，舆论反过来讨伐她，学业、私生活、人际关系全被放到显微镜下，她最终退网，从互联网上消失了。2020 年取快递被偷拍并造黄谣的小谷，被公司辞退，诊断出抑郁症，有应激反应和自杀倾向。<strong>你发现没有：在这类事件里，最常被追问"为什么是你"的，从来不是偷拍的人。</strong></p>
+<p>而另一边，加害者在干嘛？MaskPark 被曝光后，群成员的发言反而更有恃无恐。一个名为"Maskpark 树洞声明"的账号在群里发"声明"威胁受害者，甚至直接贴出了几个人的姓名和身份证号。志愿者们把能具体指向某人的全部材料交了上去，至今没有得到任何公开回应。群成员转发受害女生的小红书视频，攻击她的容貌，用"看笑话"的语气围观舆论——<strong>匿名让他们确信自己可以为所欲为，而目前的现实正在证明他们是对的。</strong></p>
+<p>所以这期为什么发声？因为沉默只会让"他们是对的"变成事实。</p>
+<h2 id="_7">六、结尾：怎么发声</h2>
+<p>发声不是喊口号，是具体的事。能做的，我列在下面：</p>
+<p><strong>如果你是潜在受害者（也就是所有人）：</strong></p>
+<ul>
+<li>酒店民宿进门先断路由器电源，用 Wi-Fi 信号检测仪查异常满格信号；重点看空调出风口、烟感、插座、灯具、摆件。这是追鼠记试过七八种设备后得出的、普通人可用的最可行手段——市面大部分检测仪其实没用，靠 Wi-Fi 信号排查反而靠谱。</li>
+<li>进公厕先花十几秒扫视垃圾桶缝隙、通风口、角落，可疑的小块状物体及时远离并报警；可以轻微挪动纸篓的位置。</li>
+<li>遇到偷拍，<strong>固定证据、报警</strong>。哪怕处罚偏轻，也是对不法分子的警告——上面案例里 Z 那句话值得再读一遍：这种情况是抓得到人的。</li>
+</ul>
+<p><strong>如果你是旁观者：</strong></p>
+<ul>
+<li>别问受害者"为什么是你"。这句话的危害，和偷拍者的镜头差不了太多。</li>
+<li>别当"James"。每一笔订阅费都是给下一个针孔摄像头的定金，"我只是看看"在这个产业链上不是无辜，是需求。</li>
+</ul>
+<p><strong>如果你是能推动制度的人（虽然你大概率看不到这里）：</strong></p>
+<ul>
+<li>偷拍入刑。韩国已经证明了这条路走得通。</li>
+<li>6 个月的追诉时效，该改了。</li>
+<li>平台的审核别只盯着关键词，反偷拍内容被限流、被投诉下架，而偷拍群活得很好的时候，审核逻辑本身就是倒着的。</li>
+</ul>
+<p>最后说回"发声"这两个字。</p>
+<p>阿柒、杨女士、小葱，都选择把遭遇发到网上，她们说：女孩子们不要因为害羞就忍气吞声，遇到侵害一定要勇敢。D 女士——MaskPark 事件里第一位站出来的受害者——留了一段话，我原封不动放在这里，作为结尾：</p>
+<blockquote>
+<p>不要害怕，不要有心理负担。如果被散播私密信息图像，或者任何性犯罪的受害者，希望大家也可以尝试维权。作为受害者，我们没有什么好自责的。该害怕的是那些罪犯，那些躲在"面具下"做这些龌龊事的蟑螂。</p>
+</blockquote>
+<p>十万人躲在面具后面。所以这期发声。</p>
+<p>哪怕只是把这件事再讲一遍——讲给还没听说过它的人听——也是把这层面具往下扯一寸。</p>
+<hr />
+<h2 id="_8">注释与参考</h2>
+<ol>
+<li>MaskPark 事件：<a href="https://zh.wikipedia.org/wiki/MaskPark">维基百科条目（含准确性争议标注）</a> ｜ <a href="https://baike.baidu.com/item/MaskPark/66254387">百度百科备份</a></li>
+<li>《前男友把她"卖"给了十万人：起底跨境偷拍群的肮脏交易》，《南方都市报》N 视频，2025-07-24（<a href="https://archive.today/20250724110043/https://www.nfnews.com/content/0oxwwNLN6L.html">archive.today 存档</a>）；原 Telegram 频道链接已失效。</li>
+<li>BBC 调查纪录片《暗处的镜头：中国酒店偷拍视频黑市》（Hidden Lenses: China's Hotel Spycam Black Market），2026 年 2 月，18 个月卧底调查。</li>
+<li>《禁，止，偷，拍》，T 中文版（微信公众号），2026-06-16；受害者案例（Z、阿柒、杨女士、小葱、荼宴）与法律分析（汪姝文、谢澍、劳东燕）均出自该报道及《法治日报》2026-03 相关报道。</li>
+<li>图1、图2、图3 均为网络流传截图，经媒体转引，画面已打码；本文仅作事实证据引用。</li>
+<li>免责声明：本文部分资料来自境外网络与维基百科等公开来源，部分数字（如群组规模）存在多个互相矛盾的口径，未经官方证实；文中人物除已公开报道并被追责者外均用化名。本文不构成任何法律意见。</li>
+</ol>
+            </div><!-- /article-content -->
+
+            <!-- ── 分享按钮 ── -->
+            <div style="text-align:center;margin-top:20px;">
+                <button class="share-btn" id="shareButton2">
+                    <i class="fas fa-share-alt"></i> 分享这篇文章
+                </button>
+            </div>
+
+        </article>
+        
+
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-logo">开发者ciallo0721-cmd的空间</div>
+            <p>© 2026 ciallo0721-cmd · 不，这不是希望小学——是“失望小学”</p>
+            <p>感谢阅读喵～</p>
+        </div>
+    </footer>
+
+    <!-- 图片放大弹窗 -->
+    <div class="image-zoom-modal" id="imageZoomModal">
+        <span class="image-zoom-close" id="imageZoomClose">&times;</span>
+        <img src="" alt="放大图片" id="zoomedImage">
+    </div>
+
+    <!-- 分享弹窗 -->
+    <div class="share-modal" id="shareModal">
+        <div class="share-modal-content">
+            <div class="share-modal-header">
+                <h3 class="share-modal-title"><i class="fas fa-share-alt"></i> 分享这篇文章</h3>
+                <button class="share-close-btn" id="closeShareModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="share-text" id="shareText">快来看看这篇文章: https://ciallo0721-cmd.top/blog/生活/95/</div>
+            <div class="share-actions">
+                <button class="share-copy-btn" id="copyShareText"><i class="far fa-copy"></i> 复制分享链接</button>
+                <button class="share-close-modal-btn" id="closeShareModalBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 返回顶部按钮 -->
+    <button id="totop-btn" aria-label="返回顶部"
+        style="position:fixed;bottom:30px;right:30px;width:50px;height:50px;background:linear-gradient(135deg,var(--bili-pink),var(--bili-blue));color:white;border:none;border-radius:50%;cursor:pointer;font-size:1.2rem;box-shadow:0 4px 15px rgba(251,114,153,0.3);display:none;z-index:9999;transition:all 0.3s;opacity:0.85;justify-content:center;align-items:center;">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+    // ── 进度条动画（进入视口后启动） ──
+    function animateProgressBars() {
+        document.querySelectorAll('.progress-fill[data-target]').forEach(function(el) {
+            el.style.width = el.getAttribute('data-target') + '%';
+        });
+    }
+    var progressObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) { if (e.isIntersecting) { animateProgressBars(); progressObserver.disconnect(); } });
+    }, { threshold: 0.3 });
+    var pl = document.getElementById('progressList');
+    if (pl) progressObserver.observe(pl);
+
+    // ── Canvas 折线图 ──
+    function drawLineChart() {
+        var c = document.getElementById('lineChart');
+        if (!c) return;
+        c.width = c.parentElement.clientWidth - 48;
+        var ctx = c.getContext('2d');
+        var data = [1024, 889, 1580, 2101, 2470];
+        var labels = ['2026-01','2026-02','2026-03','2026-04','2026-05'];
+        var w = c.width, h = c.height;
+        var pad = { top: 20, right: 20, bottom: 40, left: 55 };
+        var cw = w - pad.left - pad.right, ch = h - pad.top - pad.bottom;
+        var maxV = 3000, step = cw / (data.length - 1);
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 网格线
+        ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1;
+        for (var i = 0; i <= 4; i++) {
+            var y = pad.top + ch - (i / 4) * ch;
+            ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + cw, y); ctx.stroke();
+            ctx.fillStyle = '#999'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+            ctx.fillText((maxV / 4 * i).toFixed(0), pad.left - 8, y + 4);
+        }
+
+        // X 轴标签
+        ctx.fillStyle = '#999'; ctx.textAlign = 'center'; ctx.font = '11px sans-serif';
+        labels.forEach(function(l, i) { ctx.fillText(l, pad.left + i * step, h - 8); });
+
+        // 渐变填充
+        var pts = data.map(function(v, i) { return [pad.left + i * step, pad.top + ch - (v / maxV) * ch]; });
+        var grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ch);
+        grad.addColorStop(0, 'rgba(251,114,153,0.35)');
+        grad.addColorStop(1, 'rgba(251,114,153,0.02)');
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        pts.forEach(function(p) { ctx.lineTo(p[0], p[1]); });
+        ctx.lineTo(pts[pts.length-1][0], pad.top + ch); ctx.lineTo(pts[0][0], pad.top + ch);
+        ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+
+        // 折线
+        ctx.beginPath(); ctx.strokeStyle = '#FB7299'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+        pts.forEach(function(p, i) { i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); });
+        ctx.stroke();
+
+        // 圆点
+        pts.forEach(function(p, i) {
+            ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#FB7299'; ctx.fill();
+            ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#515154'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(data[i].toLocaleString(), p[0], p[1] - 12);
+        });
+    }
+
+    // ── Canvas 柱状图 ──
+    function drawBarChart() {
+        var c = document.getElementById('barChart');
+        if (!c) return;
+        c.width = c.parentElement.clientWidth - 48;
+        var ctx = c.getContext('2d');
+        var data = [3200, 1800, 4500, 2700, 1200, 5100, 890];
+        var labels = ['文章1','文章2','文章3','文章4','文章5','文章6','文章7'];
+        var w = c.width, h = c.height;
+        var pad = { top: 20, right: 20, bottom: 40, left: 55 };
+        var cw = w - pad.left - pad.right, ch = h - pad.top - pad.bottom;
+        var maxV = 6000, barW = cw / data.length * 0.55, gap = cw / data.length;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 网格
+        ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1;
+        for (var i = 0; i <= 4; i++) {
+            var y = pad.top + ch - (i / 4) * ch;
+            ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + cw, y); ctx.stroke();
+            ctx.fillStyle = '#999'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+            ctx.fillText((maxV / 4 * i).toFixed(0), pad.left - 8, y + 4);
+        }
+
+        data.forEach(function(v, i) {
+            var x = pad.left + i * gap + (gap - barW) / 2;
+            var barH = (v / maxV) * ch;
+            var y = pad.top + ch - barH;
+            var grad = ctx.createLinearGradient(0, y, 0, y + barH);
+            grad.addColorStop(0, '#00A1D6'); grad.addColorStop(1, 'rgba(0,161,214,0.5)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            var r = 5;
+            ctx.moveTo(x + r, y); ctx.lineTo(x + barW - r, y);
+            ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+            ctx.lineTo(x + barW, y + barH); ctx.lineTo(x, y + barH);
+            ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.fill();
+
+            ctx.fillStyle = '#515154'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(labels[i], x + barW / 2, h - 8);
+            ctx.fillStyle = 'white'; ctx.font = 'bold 10px sans-serif';
+            if (barH > 22) ctx.fillText(v.toLocaleString(), x + barW / 2, y + 15);
+        });
+    }
+
+    // ── SVG 饼图 ──
+    function drawPieChart() {
+        var svg = document.getElementById('pieChart');
+        var legend = document.getElementById('pieLegend');
+        if (!svg || !legend) return;
+        var data = [
+            { label: '直接访问', value: 52, color: '#FB7299' },
+            { label: '搜索引擎', value: 28, color: '#00A1D6' },
+            { label: '社交媒体', value: 12, color: '#34C759' },
+            { label: '外链引用', value: 8,  color: '#FF9500' }
+        ];
+        var total = data.reduce(function(s, d) { return s + d.value; }, 0);
+        var cx = 100, cy = 100, r = 80; var startAngle = -Math.PI / 2;
+        svg.innerHTML = '';
+
+        data.forEach(function(d) {
+            var angle = (d.value / total) * 2 * Math.PI;
+            var endAngle = startAngle + angle;
+            var x1 = cx + r * Math.cos(startAngle), y1 = cy + r * Math.sin(startAngle);
+            var x2 = cx + r * Math.cos(endAngle),   y2 = cy + r * Math.sin(endAngle);
+            var large = angle > Math.PI ? 1 : 0;
+            var path = document.createElementNS('http://www.w3.org/2000/svg','path');
+            path.setAttribute('d', 'M '+cx+' '+cy+' L '+x1+' '+y1+' A '+r+' '+r+' 0 '+large+' 1 '+x2+' '+y2+' Z');
+            path.setAttribute('fill', d.color);
+            path.style.transition = 'transform 0.2s';
+            path.style.transformOrigin = cx+'px '+cy+'px';
+            path.addEventListener('mouseenter', function() { this.style.transform = 'scale(1.06)'; });
+            path.addEventListener('mouseleave', function() { this.style.transform = 'scale(1)'; });
+            svg.appendChild(path);
+            startAngle = endAngle;
+
+            var item = document.createElement('div');
+            item.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:0.9rem;';
+            item.innerHTML = '<span style="width:12px;height:12px;border-radius:3px;background:'+d.color+';flex-shrink:0;"></span>'
+                + '<span style="color:#515154">'+d.label+'</span>'
+                + '<span style="font-weight:700;color:#1D1D1F">'+d.value+'%</span>';
+            legend.appendChild(item);
+        });
+    }
+
+    // ── 灰度预览按钮（元素不存在时跳过，防止 TypeError 中断后续脚本）──
+    var isGrayscale = false;
+    if (document.getElementById('previewGrayscale') && document.getElementById('removeGrayscale'))
+    document.getElementById('previewGrayscale').addEventListener('click', function() {
+        document.documentElement.style.filter = 'grayscale(1)';
+        isGrayscale = true;
+        this.style.display = 'none';
+        document.getElementById('removeGrayscale').style.display = '';
+    });
+    if (document.getElementById('removeGrayscale')) document.getElementById('removeGrayscale').addEventListener('click', function() {
+        document.documentElement.style.filter = '';
+        isGrayscale = false;
+        this.style.display = 'none';
+        document.getElementById('previewGrayscale').style.display = '';
+    });
+
+    // ── DOMContentLoaded ──
+    document.addEventListener('DOMContentLoaded', function() {
+        // 图片放大
+        var modal = document.getElementById('imageZoomModal');
+        var modalImg = document.getElementById('zoomedImage');
+        var closeBtn = document.getElementById('imageZoomClose');
+        if (modal && modalImg) {
+            document.querySelectorAll('.zoomable').forEach(function(img) {
+                img.style.cursor = 'zoom-in';
+                img.addEventListener('click', function() {
+                    modalImg.src = this.src; modalImg.alt = this.alt;
+                    modal.classList.add('active'); document.body.style.overflow = 'hidden';
+                });
+            });
+            function closeZoom() { modal.classList.remove('active'); document.body.style.overflow = ''; }
+            closeBtn.addEventListener('click', closeZoom);
+            modal.addEventListener('click', function(e) { if (e.target === modal) closeZoom(); });
+        }
+
+        // 分享功能
+        var shareModal = document.getElementById('shareModal');
+        var copyBtn = document.getElementById('copyShareText');
+        function openShare() { shareModal.classList.add('active'); }
+        function closeShare() {
+            shareModal.classList.remove('active');
+            copyBtn.innerHTML = '<i class="far fa-copy"></i> 复制分享链接';
+            copyBtn.classList.remove('copied');
+        }
+        ['shareButton','shareButton2'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('click', openShare);
+        });
+        document.getElementById('closeShareModal').addEventListener('click', closeShare);
+        document.getElementById('closeShareModalBtn').addEventListener('click', closeShare);
+        shareModal.addEventListener('click', function(e) { if (e.target === shareModal) closeShare(); });
+        copyBtn.addEventListener('click', function() {
+            var text = document.getElementById('shareText').textContent.trim();
+            function fallbackCopy() {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch(e) {}
+                document.body.removeChild(ta);
+                copied();
+            }
+            function copied() {
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> 已复制到剪贴板';
+                copyBtn.classList.add('copied');
+                setTimeout(function() {
+                    copyBtn.innerHTML = '<i class="far fa-copy"></i> 复制分享链接';
+                    copyBtn.classList.remove('copied');
+                }, 3000);
+            }
+            // 非安全上下文（http）下 navigator.clipboard 不可用，走降级方案
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(copied).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        });
+
+        // ESC 处理
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (modal && modal.classList.contains('active')) { modal.classList.remove('active'); document.body.style.overflow = ''; return; }
+                if (shareModal && shareModal.classList.contains('active')) { closeShare(); return; }
+                window.location.href = '../../index.html';
+            }
+        });
+
+        // 视频播放器（自研播放器已停用，改用浏览器原生播放器）
+        // if (window.NiceVideo) NiceVideo.initAll();
+
+        // 绘制图表
+        drawLineChart(); drawBarChart(); drawPieChart();
+    });
+
+    // 返回顶部
+    (function() {
+        var btn = document.getElementById('totop-btn');
+        if (!btn) return;
+        btn.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        window.addEventListener('scroll', function() { btn.style.display = window.scrollY > 300 ? 'flex' : 'none'; }, { passive: true });
+    })();
+
+    // 窗口 resize 重绘图表
+    window.addEventListener('resize', function() { drawLineChart(); drawBarChart(); });
+
+    // ── 推荐文章自动加载 ──
+    ;
+    </script>
+
+    <!-- ─── PDF 阅读器 JS ─── -->
+    <script>
+    (function() {
+        if (!document.getElementById('pdfFileInput')) return; // 阅读器组件不存在时跳过，防止 TypeError 中断
+        // 等 PDF.js 加载完毕
+        if (!window.pdfjsLib) return;
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        var pdfDoc = null, curPage = 1, totalPages = 0, scale = 1.0;
+        var canvas = document.getElementById('pdfCanvas');
+        var ctx = canvas ? canvas.getContext('2d') : null;
+
+        function el(id) { return document.getElementById(id); }
+
+        function setErr(msg) { el('pdfErrMsg').textContent = msg || ''; }
+
+        function updateUI() {
+            el('pdfPageInfo').textContent = totalPages ? curPage + ' / ' + totalPages : '— / —';
+            el('pdfPrevBtn').disabled = curPage <= 1;
+            el('pdfNextBtn').disabled = curPage >= totalPages;
+            el('pdfZoomLabel').textContent = Math.round(scale * 100) + '%';
+        }
+
+        function renderPage(num) {
+            if (!pdfDoc || !canvas || !ctx) return;
+            pdfDoc.getPage(num).then(function(page) {
+                var viewport = page.getViewport({ scale: scale });
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                var renderCtx = { canvasContext: ctx, viewport: viewport };
+                page.render(renderCtx).promise.then(function() {
+                    curPage = num;
+                    updateUI();
+                    setErr('');
+                });
+            }).catch(function(e) { setErr('渲染失败：' + e.message); });
+        }
+
+        function loadPDF(src) {
+            setErr('');
+            el('pdfPlaceholder').style.display = 'none';
+            canvas.style.display = 'none';
+            var loadingTask = pdfjsLib.getDocument(src);
+            loadingTask.promise.then(function(doc) {
+                pdfDoc = doc;
+                totalPages = doc.numPages;
+                curPage = 1;
+                canvas.style.display = 'block';
+                renderPage(1);
+            }).catch(function(e) {
+                setErr('加载失败：' + e.message);
+                el('pdfPlaceholder').style.display = '';
+            });
+        }
+
+        // 本地文件上传
+        el('pdfFileInput').addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (!file) return;
+            el('pdfFileName').textContent = file.name + '（' + (file.size / 1024).toFixed(1) + ' KB）';
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                var typedArray = new Uint8Array(ev.target.result);
+                loadPDF({ data: typedArray });
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
+        // URL 加载
+        el('pdfUrlLoadBtn').addEventListener('click', function() {
+            var url = el('pdfUrlInput').value.trim();
+            if (!url) return;
+            el('pdfFileName').textContent = url;
+            loadPDF(url);
+        });
+        el('pdfUrlInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') el('pdfUrlLoadBtn').click();
+        });
+
+        // 翻页
+        el('pdfPrevBtn').addEventListener('click', function() { if (curPage > 1) renderPage(curPage - 1); });
+        el('pdfNextBtn').addEventListener('click', function() { if (curPage < totalPages) renderPage(curPage + 1); });
+
+        // 缩放
+        el('pdfZoomIn').addEventListener('click', function() {
+            if (scale >= 3.0) return;
+            scale = Math.round((scale + 0.25) * 100) / 100;
+            renderPage(curPage);
+        });
+        el('pdfZoomOut').addEventListener('click', function() {
+            if (scale <= 0.5) return;
+            scale = Math.round((scale - 0.25) * 100) / 100;
+            renderPage(curPage);
+        });
+
+        // 键盘左右翻页（仅 PDF 区域聚焦时）
+        el('pdfCanvasArea').setAttribute('tabindex', '0');
+        el('pdfCanvasArea').addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); if (curPage > 1) renderPage(curPage - 1); }
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); if (curPage < totalPages) renderPage(curPage + 1); }
+        });
+
+        updateUI();
+    })();
+    </script>    <script src="../../../js/js/blog-share.js"></script>
+    <script src="/js/js/tracking.js"></script>
+    <!-- 每年10月24日限定：全站穿越回2000年初风格（勿删，由 实用工具/注入穿越2000.py 维护） -->
+    <script defer src="../../../js/js/retro-1024.js?v=1024"></script>
+    <!-- 每年10月26日限定：Warma 生日彩带彩蛋（勿删，由 实用工具/注入Warma生日.py 维护） -->
+    <script defer src="../../../js/js/warma-birthday.js"></script>
+</body>
+</html>

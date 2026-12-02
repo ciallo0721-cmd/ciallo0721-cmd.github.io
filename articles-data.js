@@ -1014,6 +1014,17 @@ window.articlesData = {
             readTime: 6,
             featured: false
         },
+        {
+            id: 95,
+            category: "生活",
+            fileName: "生活/95/",
+            title: "反对偷拍 - 发声",
+            excerpt: "一双摆在酒店门口的高跟鞋，在群聊截图里引发了整个群的集体意淫。MaskPark：10 万人围观、最多 90 万人的偷拍群组，入群门槛是上交身边女性的照片。这不是一群变态，是一条完整的流水线——而我们至今没有偷拍罪。",
+            date: "2026-12-02",
+            tags: ["偷拍", "MaskPark", "隐私保护", "数字性暴力", "社会观察", "法律"],
+            readTime: 30,
+            featured: false
+        },
 ];
         return raw.sort(function(a, b) { return a.id - b.id; });
     })(),

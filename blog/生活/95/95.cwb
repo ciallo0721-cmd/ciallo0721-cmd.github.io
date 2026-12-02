@@ -1,0 +1,33 @@
+// CWBI 文章信息文件 · 由 实用工具/CWBI转换器.py 生成 · 手动编辑请保留格式
+// 文章 #95
+[
+    {
+    index:
+        "title"="反对偷拍 - 发声" //标题
+        "author"="ciallo0721-cmd" //作者
+        "date"="2026-12-02" //日期
+        "tag"="偷拍","MaskPark","隐私保护","数字性暴力","社会观察","法律" //标签
+        "excerpt"="一双摆在酒店门口的高跟鞋，在群聊截图里引发了整个群的集体意淫。MaskPark：10 万人围观、最多 90 万人的偷拍群组，入群门槛是上交身边女性的照片。这不是一群变态，是一条完整的流水线——而我们至今没有偷拍罪。" //摘要(扩展字段)
+        "readTime"=30 //预计阅读分钟(扩展字段)
+        "featured"=False //精选(扩展字段)
+    }
+    {
+    is?:
+        "isadult"=False //轻度或重度成人
+        "istop"=False //置顶
+        "isPsychology"=False //心理学
+        "isMedical"=False //医学
+        "isOpposition"=False //有争议的
+        "istest"=False //测试文章(不显示在首页或blog页)
+        "isCopyProtection"=False //有版权保护
+        "isAIGC"=False //完全AI生成且未查资料
+        "isiframe"=False //使用iframe
+        "isuseArticleEditor.py"=True //使用了 实用工具/文章编辑器.py
+        "canCompatible"=True //兼容旧版文章data
+    }
+    {
+    html:
+        "path"="blog/生活/95"
+        "html"="index.html"
+    }
+]
