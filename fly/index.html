@@ -38,12 +38,13 @@ canvas { display:block; }
 .help b { color:#d5dde3; }
 
 /* ---------- 顶部状态条（DJI Fly 同款：黑条 + 挡位/状态胶囊/电量环/信号） ---------- */
-#hud { position:fixed; inset:0; pointer-events:none; z-index:20; display:none; font-variant-numeric:tabular-nums; }
-#topbar { position:absolute; top:0; left:0; right:0; height:46px; display:flex; align-items:center; justify-content:space-between;
-  padding:0 14px; background:var(--bar); }
+#hud { position:fixed; inset:0; pointer-events:none; z-index:20; display:none; font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.7); }
+/* 顶/底栏：不再整条实黑，改为渐变半透明浮在画面上（DJI 取景感） */
+#topbar { position:absolute; top:0; left:0; right:0; height:44px; display:flex; align-items:center; justify-content:space-between;
+  padding:0 14px; background:linear-gradient(180deg,rgba(0,0,0,.52) 0%,rgba(0,0,0,.28) 65%,transparent 100%); }
 .tb { display:flex; align-items:center; gap:14px; }
-#backBtn { pointer-events:auto; width:30px; height:30px; border:none; background:transparent; color:#fff; font-size:18px; cursor:pointer; border-radius:4px; }
-#backBtn:hover { background:rgba(255,255,255,.12); }
+#backBtn { pointer-events:auto; width:30px; height:30px; border:none; background:rgba(0,0,0,.35); color:#fff; font-size:18px; cursor:pointer; border-radius:50%; }
+#backBtn:hover { background:rgba(255,255,255,.18); }
 #modeTag { font-size:15px; font-weight:700; letter-spacing:1px; }
 #modeBtn { pointer-events:auto; border:1px solid rgba(255,255,255,.25); background:transparent; color:#fff; font-size:10px;
   padding:4px 10px; border-radius:13px; cursor:pointer; letter-spacing:1px; }
@@ -73,8 +74,8 @@ canvas { display:block; }
 #gpsTag.searching::before { background:var(--orange); animation:blink 0.8s infinite; }
 
 /* ---------- 底栏（DJI：左地图卡 + H/D 遥测 + 速度 + 右按钮） ---------- */
-#botbar { position:absolute; bottom:0; left:0; right:0; height:62px; display:flex; align-items:center;
-  padding:0 14px; gap:16px; background:var(--bar); }
+#botbar { position:absolute; bottom:0; left:0; right:0; height:58px; display:flex; align-items:center;
+  padding:0 14px; gap:16px; background:linear-gradient(0deg,rgba(0,0,0,.52) 0%,rgba(0,0,0,.28) 65%,transparent 100%); }
 #mapCard { width:76px; height:48px; border-radius:6px; overflow:hidden; border:1px solid rgba(255,255,255,.2); flex:0 0 auto; pointer-events:auto; cursor:pointer; }
 #mapCard canvas { width:100%; height:100%; }
 .teleDH { display:flex; flex-direction:column; gap:1px; min-width:150px; }
@@ -118,9 +119,14 @@ canvas { display:block; }
 .joy .jtag { position:absolute; top:-20px; width:100%; text-align:center; font-size:9px; letter-spacing:2px; color:var(--dim); white-space:nowrap; }
 body.touch .joy { display:block; }
 #joyL { left:26px; } #joyR { right:26px; }
-/* 手机上：底条让位摇杆，只留遥测；顶栏留返回+挡位+电量 */
+/* 手机上：底条让位摇杆，只留地图卡(可点切姿态球)+遥测+拍照+RTH */
 body.touch #botbar { padding:0 150px; gap:10px; }
-body.touch #mapCard, body.touch #viewBtn, body.touch #pauseBtn, body.touch #modeBtn { display:none; }
+body.touch #viewBtn, body.touch #pauseBtn, body.touch #modeBtn,
+body.touch #galleryBtn, body.touch .dmgWrap { display:none; }
+body.touch .teleDH { min-width:118px; }
+body.touch .teleDH .spdRow { gap:10px; font-size:10px; }
+body.touch #machineTag, body.touch #windTag { display:none; }
+body.touch #statusPill { max-width:30vw; }
 
 #centerMsg { position:absolute; top:32%; width:100%; text-align:center; font-size:23px; font-weight:700; color:#fff; letter-spacing:4px; text-shadow:0 2px 10px rgba(0,0,0,.8); display:none; }
 #toast { position:absolute; top:14%; width:100%; text-align:center; font-size:14px; color:#f2f6fa; letter-spacing:1px; text-shadow:0 1px 6px rgba(0,0,0,.85); opacity:0; transition:opacity .4s; }
@@ -198,7 +204,7 @@ button.pbtn.gray { background:rgba(255,255,255,.08); border:1px solid rgba(255,2
         </div>
         <div class="opt" data-v="fpv">
           <div class="t">穿越机 FPV</div>
-          <div class="d">N 60 · S 120 · M 手动挡 acro<br>M 挡可翻转 · 不限高 · 手感狂野</div>
+          <div class="d">N 60 · S 120 · M 150 km/h<br>竞速挡 · 不限高</div>
         </div>
       </div>
     </div>
@@ -223,10 +229,10 @@ button.pbtn.gray { background:rgba(255,255,255,.08); border:1px solid rgba(255,2
     </div>
     <div class="btnRow">
       <div class="help">
-        <b>W/S</b> 前后(M挡油门) · <b>A/D</b> 转向(M挡偏航) · <b>空格</b> 上升 · <b>Shift</b> 下降 ·
-        <b>鼠标</b> 视角(M挡=俯仰/横滚) · <b>↑↓</b> 云台 · <b>N</b> 换挡 · <b>R</b> 返航 ·
+        <b>W/S</b> 前后 · <b>A/D</b> 转向 · <b>空格</b> 上升 · <b>Shift</b> 下降 ·
+        <b>鼠标</b> 只左右转 · <b>-/=</b> 云台 · <b>`</b> 切出鼠标 · <b>N</b> 换挡 · <b>R</b> 返航 ·
         <b>F</b> 拍照 · <b>P</b> 相册 · <b>Esc</b> 暂停<br>
-        手机触屏：双摇杆 Mode 2（左=升降/偏航，右=前后/横移；M挡 左=油门 右=俯仰/横滚）
+        手机触屏：双摇杆 Mode 2（左=升降/偏航，右=前后/横移）
       </div>
       <label class="chk"><input type="checkbox" id="duskChk"> 黄昏模式（bird 图）</label>
       <button id="startBtn">GO FLY</button>
@@ -291,7 +297,7 @@ button.pbtn.gray { background:rgba(255,255,255,.08); border:1px solid rgba(255,2
   <div class="joy" id="joyL"><div class="jtag" id="jtagL">升降 · 偏航</div><div class="knob"></div></div>
   <div class="joy" id="joyR"><div class="jtag" id="jtagR">前后 · 横移</div><div class="knob"></div></div>
 
-  <div id="ctrlHint">F 拍照 · P 相册 · ↑↓ 云台 · N 换挡 · R 返航 · V 视角 · Esc 暂停</div>
+  <div id="ctrlHint">` 切出鼠标 · -/= 云台 · F 拍照 · P 相册 · N 换挡 · R 返航 · V 视角 · Esc 暂停</div>
   <div id="centerMsg"></div>
   <div id="toast"></div>
 </div>
@@ -331,8 +337,8 @@ button.pbtn.gray { background:rgba(255,255,255,.08); border:1px solid rgba(255,2
   <div class="panel">
     <h2>已暂停</h2>
     <div class="keyhint">
-      W/S 前后(M挡油门) · A/D 转向(M挡偏航) · 空格/Shift 升降 · 鼠标 视角(M挡俯仰横滚) · ↑↓ 云台<br>
-      N 换挡 · R 一键返航 · V 切换视角 · F 拍照 · P 相册 · 点左下地图卡切姿态球 · Esc 继续
+      W/S 前后 · A/D 转向 · 空格/Shift 升降 · 鼠标 只左右转(垂直用云台) · -/= 或 ↑↓ 云台<br>
+      ` 切出鼠标 · N 换挡 · R 一键返航 · V 切换视角 · F 拍照 · P 相册 · 点左下地图卡切姿态球 · Esc 继续
     </div>
     <div class="btnRow">
       <button class="pbtn" id="resumeBtn">继续飞行</button>
@@ -345,7 +351,7 @@ button.pbtn.gray { background:rgba(255,255,255,.08); border:1px solid rgba(255,2
 <!-- 炸机结算 -->
 <div id="over">
   <div class="panel">
-    <h2 class="bad" id="overTitle">炸机了喵！</h2>
+    <h2 class="bad" id="overTitle">炸机了！</h2>
     <div class="desc" id="overDesc"></div>
     <div class="btnRow">
       <button class="pbtn" id="retryBtn">再飞一次</button>

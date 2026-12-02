@@ -47,7 +47,7 @@
     drone: { name: '无人机', altLimit: 500, fragile: 1.0, drainMul: 1.0, modes: ['N', 'S'] },
     fpv:   { name: '穿越机', altLimit: Infinity, fragile: 1.25, drainMul: 1.15, modes: ['N', 'S', 'M'] }
   };
-  const SPEED = { N: 60 / 3.6, S: 120 / 3.6 };   // m/s
+  const SPEED = { N: 60 / 3.6, S: 120 / 3.6, M: 150 / 3.6 };   // m/s
 
   // 输入
   const keys = {};
@@ -186,6 +186,7 @@
     fsTimer = 0; sigLevel = 4; sig01 = 1; showAtt = false;
     $('replayOverlay').style.display = 'none';
     camMode = 'fpv';
+    mouseFree = false;
     $('viewBtn').textContent = 'FPS';
     t = 0;
 
@@ -197,7 +198,7 @@
     updateModeTag();
     $('machineTag').textContent = CFG[machine].name;
     running = true; paused = false;
-    centerMsg(CFG[machine].name + ' · ' + def.name + ' · 起飞喵！', 2000);
+    centerMsg(CFG[machine].name + ' · ' + def.name + ' · 起飞', 2000);
     if (!IS_TOUCH) requestPointerLock();
 
     if (!loopStarted) { loopStarted = true; animate(); }
@@ -238,8 +239,8 @@
     if (cv.requestPointerLock) cv.requestPointerLock();
   }
   document.addEventListener('pointerlockchange', () => {
-    if (!document.pointerLockElement && !IS_TOUCH && running && !paused && !destroyed) {
-      setPause(true);
+    if (!document.pointerLockElement && !IS_TOUCH && !mouseFree && running && !paused && !destroyed) {
+      setPause(true);   // ` 主动切出鼠标时不误暂停
     }
   });
   document.addEventListener('mousemove', (e) => {
@@ -247,12 +248,18 @@
       mouseDX += e.movementX; mouseDY += e.movementY;
     }
   });
+  let mouseFree = false;                // ` 键切出鼠标（解锁指针，可点 HUD 按钮）
   document.addEventListener('keydown', (e) => {
     keys[e.code] = true;
-    if (e.code === 'ArrowUp' || e.code === 'ArrowDown') e.preventDefault();
+    if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'Backquote' || e.code === 'Minus' || e.code === 'Equal') e.preventDefault();
     if (!running) return;
     if (replayMode) {
       if (e.code === 'Escape') endReplay();
+      return;
+    }
+    if (e.code === 'Backquote') {       // ` 切出/收回鼠标
+      if (mouseFree) { mouseFree = false; requestPointerLock(); }
+      else { mouseFree = true; if (document.pointerLockElement) document.exitPointerLock(); toast('鼠标已切出 · 点 HUD 或按 ` 收回'); }
       return;
     }
     if (e.code === 'Escape') { setPause(!paused); return; }
@@ -412,15 +419,13 @@
     i = (i + dir + list.length) % list.length;
     mode = list[i];
     updateModeTag();
-    toast('切换到 ' + mode + ' 挡' + (mode === 'M' ? '（手动 · 好运喵）' : mode === 'S' ? '（速度挡 120km/h）' : '（普通挡 60km/h）'));
+    toast('切换到 ' + mode + ' 挡' + (mode === 'M' ? '（竞速挡 150km/h · 不限高）' : mode === 'S' ? '（速度挡 120km/h）' : '（普通挡 60km/h）'));
   }
   function updateModeTag() {
     $('modeTag').textContent = mode + ' Mode';
     // 摇杆标签随挡位变化（M挡=FPV 手感）
-    const manual = machine === 'fpv' && mode === 'M';
-    $('jtagL').textContent = manual ? '油门 · 偏航' : '升降 · 偏航';
-    $('jtagR').textContent = manual ? '俯仰 · 横滚' : '前后 · 横移';
-    $('thrWrap').style.display = manual ? 'flex' : 'none';
+    $('jtagL').textContent = '升降 · 偏航';
+    $('jtagR').textContent = '前后 · 横移';
   }
 
   /* ---------- 返航 RTH ---------- */
@@ -432,7 +437,7 @@
     if (rth) {
       if (motorDead) {
         rth = false; $('rthBtn').classList.remove('active');
-        toast('电机停了，返航不了了喵…'); return;
+        toast('电机已停止，无法返航'); return;
       }
       rthPhase = 'climb';
       toast('RTH 已启动 · 飞向返航点 (' + mapData.home.x.toFixed(0) + ', ' + mapData.home.z.toFixed(0) + ')');
@@ -562,11 +567,11 @@
     noiseBurst(1.2, 0.7, 300);
     droneMesh.led.material.color.set(0xff3030);
     const ov = $('over');
-    $('overTitle').textContent = '💥 炸机了喵！';
+    $('overTitle').textContent = '💥 炸机了！';
     $('overDesc').textContent =
       '机体损毁率 100% · 电机冒烟，桨叶飞了一地。\n' +
       '本次飞行 ' + fmtTime(flightTime) + ' · 最高速度 ' + (maxSpeed * 3.6).toFixed(1) + ' km/h · 总航程 ' + distTotal.toFixed(0) + ' m\n' +
-      '剩余电量 ' + battery.toFixed(0) + '%\n\n（离地 ' + (pos.y - mapData.groundAt(pos.x, pos.z)).toFixed(1) + 'm 处自由落体，杂鱼手感实锤了喵❤）';
+      '剩余电量 ' + battery.toFixed(0) + '%\n\n（离地 ' + (pos.y - mapData.groundAt(pos.x, pos.z)).toFixed(1) + 'm 处自由落体）';
     ov.style.display = 'flex';
     if (document.pointerLockElement) document.exitPointerLock();
   }
@@ -609,62 +614,36 @@
     } else if (rth) {
       rthUpdate(dt);
     } else {
-      const manual = machine === 'fpv' && mode === 'M';
-      if (manual) {
-        /* --- M 手动挡（acro）：左杆=油门/偏航 右杆=俯仰/横滚 --- */
-        pitch += mdy * 0.0032 - st.R.y * 2.4 * dt;
-        roll  -= mdx * 0.0032 + st.R.x * 2.8 * dt;
-        pitch = clamp(pitch, -Math.PI * 1.5, Math.PI * 1.5);
-        roll = clamp(roll, -Math.PI * 1.5, Math.PI * 1.5);
-        // 油门：W/S 键 + 左杆竖直
-        throttle += ((keys['KeyW'] ? 0.9 : 0) - (keys['KeyS'] ? 0.9 : 0) + st.L.y * 0.9) * dt;
-        throttle = clamp(throttle, 0, 1);
-        yaw += ((keys['KeyA'] ? 1 : 0) - (keys['KeyD'] ? 1 : 0)) * 2.6 * dt - st.L.x * 2.6 * dt;
-        // 推力沿机体上方
-        tmpE.set(pitch, yaw, roll, 'YXZ');
-        tmpQ.setFromEuler(tmpE);
-        upV.set(0, 1, 0).applyQuaternion(tmpQ);
-      const thrust = throttle * 17;
-      vel.addScaledVector(upV, thrust * dt);
-      vel.y -= (mapData.gravity || 9.8) * dt;   // 火星 3.9：低重力飘手感
-        // 阻力（水平多、垂直少 → 掉高度时加速感）
-        vel.x *= 1 - 0.55 * dt; vel.z *= 1 - 0.55 * dt;
-        vel.y *= 1 - 0.12 * dt;
-        // M挡限速软顶 ~ 150km/h
-        const sp = vel.length();
-        if (sp > 42) vel.multiplyScalar(42 / sp);
-      } else {
-        /* --- N/S 自动挡（无人机 & 穿越机N/S）：左杆=升降/偏航 右杆=前后/横移 --- */
-        yaw -= mdx * 0.0024 + st.L.x * 2.4 * dt;
-        camPitch = clamp(camPitch - mdy * 0.0024, -1.5, 0.8);
-        // 云台俯仰：↑/↓ 键 + 手柄 LT/RT
-        if (keys['ArrowUp']) camPitch = clamp(camPitch + 1.4 * dt, -1.5, 0.8);
-        if (keys['ArrowDown']) camPitch = clamp(camPitch - 1.4 * dt, -1.5, 0.8);
-        const gp = getGamepad();
-        if (gp) {
-          const lt = gp.buttons[6], rt = gp.buttons[7];
-          if (lt && lt.pressed) camPitch = clamp(camPitch - 1.4 * dt, -1.5, 0.8);
-          if (rt && rt.pressed) camPitch = clamp(camPitch + 1.4 * dt, -1.5, 0.8);
-        }
-        fwd.set(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
-        rightV.set(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
-
-        const vmax = SPEED[mode] || SPEED.N;
-        const fwdAmt = clamp((keys['KeyW'] ? 1 : 0) + (keys['KeyS'] ? -0.7 : 0) + st.R.y, -1, 1);
-        const strAmt = clamp((keys['KeyD'] ? 1 : 0) + (keys['KeyA'] ? -1 : 0) + st.R.x, -1, 1);
-        const tv = new THREE.Vector3()
-          .addScaledVector(fwd, vmax * fwdAmt)
-          .addScaledVector(rightV, vmax * 0.8 * strAmt);
-        // 斜向不超速：向量限幅
-        if (tv.length() > vmax) tv.setLength(vmax);
-        const climb = machine === 'fpv' ? 9 : 6;
-        const vty = clamp((keys['Space'] ? 1 : 0) + (keys['ShiftLeft'] || keys['ShiftRight'] ? -1 : 0) + st.L.y, -1, 1) * climb;
-
-        const k = 3.2;
-        vel.x += (tv.x - vel.x) * k * dt;
-        vel.z += (tv.z - vel.z) * k * dt;
-        vel.y += (vty - vel.y) * k * dt;
+      /* --- N/S/M 全部自动增稳（M=竞速挡：150km/h · 不限高 · 不换姿态） ---
+         左杆=升降/偏航 右杆=前后/横移；鼠标只左右转=偏航 */
+      yaw -= mdx * 0.0024 + st.L.x * 2.4 * dt;
+      // 云台俯仰：↑/↓ 或 -/= 键 + 手柄 LT/RT
+      if (keys['ArrowUp'] || keys['Equal']) camPitch = clamp(camPitch + 1.4 * dt, -1.5, 0.8);
+      if (keys['ArrowDown'] || keys['Minus']) camPitch = clamp(camPitch - 1.4 * dt, -1.5, 0.8);
+      const gp = getGamepad();
+      if (gp) {
+        const lt = gp.buttons[6], rt = gp.buttons[7];
+        if (lt && lt.pressed) camPitch = clamp(camPitch - 1.4 * dt, -1.5, 0.8);
+        if (rt && rt.pressed) camPitch = clamp(camPitch + 1.4 * dt, -1.5, 0.8);
       }
+      fwd.set(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+      rightV.set(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+
+      const vmax = SPEED[mode] || SPEED.N;
+      const fwdAmt = clamp((keys['KeyW'] ? 1 : 0) + (keys['KeyS'] ? -0.7 : 0) + st.R.y, -1, 1);
+      const strAmt = clamp((keys['KeyD'] ? 1 : 0) + (keys['KeyA'] ? -1 : 0) + st.R.x, -1, 1);
+      const tv = new THREE.Vector3()
+        .addScaledVector(fwd, vmax * fwdAmt)
+        .addScaledVector(rightV, vmax * 0.8 * strAmt);
+      // 斜向不超速：向量限幅
+      if (tv.length() > vmax) tv.setLength(vmax);
+      const climb = machine === 'fpv' ? (mode === 'M' ? 12 : 9) : 6;
+      const vty = clamp((keys['Space'] ? 1 : 0) + (keys['ShiftLeft'] || keys['ShiftRight'] ? -1 : 0) + st.L.y, -1, 1) * climb;
+
+      const k = 3.2;
+      vel.x += (tv.x - vel.x) * k * dt;
+      vel.z += (tv.z - vel.z) * k * dt;
+      vel.y += (vty - vel.y) * k * dt;
     }
 
     // 风场（windy 山谷）—— RTH/没电时不吹（舵面救不了命运）
@@ -717,7 +696,7 @@
     }
     if (!batt20 && battery <= 20 && !motorDead) {
       batt20 = true;
-      toast('⚠ 电量 20% · 按 R 返航喵！');
+      toast('⚠ 电量 20% · 按 R 返航！');
       beep(740, 0.18); setTimeout(() => beep(740, 0.18), 250);
     }
     if (!batt10 && battery <= 10 && !motorDead) {
@@ -751,7 +730,7 @@
     if (g.style.display === 'flex') { g.style.display = 'none'; return; }
     const grid = $('gGrid');
     if (!photos.length) {
-      grid.innerHTML = '<div class="gEmpty">还没有照片 · 按 F 或点「拍照」拍一张喵</div>';
+      grid.innerHTML = '<div class="gEmpty">还没有照片 · 按 F 或点「拍照」拍摄</div>';
     } else {
       grid.innerHTML = photos.map((p, i) =>
         `<div class="gItem" data-i="${i}"><img src="${p.url}">` +
@@ -777,7 +756,7 @@
     c.fillStyle = '#14181d'; c.fillRect(0, 0, W, H);
     if (pathRec.length < 2) {
       c.fillStyle = '#8fa2b2'; c.font = '14px sans-serif'; c.textAlign = 'center';
-      c.fillText('轨迹太短了，先飞一圈喵', W / 2, H / 2);
+      c.fillText('轨迹太短，先飞一圈', W / 2, H / 2);
     } else {
       let x1 = Infinity, x2 = -Infinity, z1 = Infinity, z2 = -Infinity, yMax = 1;
       for (const [x, y, z] of pathRec) {
@@ -820,7 +799,7 @@
 
   /* ---------- 录像回放（最后 30 秒） ---------- */
   function startReplay() {
-    if (replayBuf.length < 4) { toast('记录太短，回放不了喵'); return; }
+    if (replayBuf.length < 4) { toast('记录太短，无法回放'); return; }
     replayMode = true; replayIdx = 0;
     $('over').style.display = 'none';
     $('pause').style.display = 'none';
@@ -1016,14 +995,8 @@
 
   /* ---------- 相机 ---------- */
   function updateCamera(dt) {
-    const manual = machine === 'fpv' && mode === 'M';
     if (camMode === 'fpv') {
-      if (manual) {
-        tmpE.set(pitch, yaw, roll, 'YXZ');
-        camera.quaternion.setFromEuler(tmpE);
-      } else {
-        camera.rotation.set(camPitch, yaw, 0, 'YXZ');
-      }
+      camera.rotation.set(camPitch, yaw, 0, 'YXZ');
       camera.position.copy(pos);
     } else {
       // 第三人称：机尾后上方
@@ -1063,7 +1036,7 @@
       replayTimer += dt;
       if (replayTimer >= 0.25) {
         replayTimer = 0;
-        replayBuf.push({ x: pos.x, y: pos.y, z: pos.z, yaw, pitch, roll, camPitch, md: machine === 'fpv' && mode === 'M' });
+        replayBuf.push({ x: pos.x, y: pos.y, z: pos.z, yaw, pitch, roll, camPitch, md: false });
         if (replayBuf.length > 120) replayBuf.shift();   // 4Hz × 120 = 30s
       }
       signalUpdate(dt);
@@ -1091,12 +1064,8 @@
 
     // 机体模型
     droneMesh.group.position.copy(pos);
-    if (machine === 'fpv' && mode === 'M') {
-      droneMesh.group.rotation.set(pitch, yaw, roll, 'YXZ');
-    } else {
-      bankCos = clamp(-vel.dot(rightV) * 0.02, -0.4, 0.4);   // 姿态球用
-      droneMesh.group.rotation.set(0, yaw, bankCos, 'YXZ');
-    }
+    bankCos = clamp(-vel.dot(rightV) * 0.02, -0.4, 0.4);   // 姿态球用
+    droneMesh.group.rotation.set(0, yaw, bankCos, 'YXZ');
     const thr = machine === 'fpv' && mode === 'M' ? throttle : 0.5;
     droneMesh.props.forEach(p => { p.rotation.y += (2 + thr * 45) * dt; });
     droneMesh.led.material.color.set(motorDead ? 0xff3030 : battery <= 20 ? 0xffa030 : 0x4ade80);
