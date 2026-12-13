@@ -772,7 +772,10 @@ python &quot;实用工具/CWBI转换器.py&quot; --inject   # 额外给文章页
 <li>逐篇生成 blog/分类/id/id.cwb，目录不存在就跳过；</li>
 <li>汇总生成根目录的 cwb-manifest.json，里面是全站 .cwb 的路径清单。</li>
 </ol>
-<p>--inject 是幂等的：给每个文章页的 </body> 前注入一行 cwbiblog.js 的 script 标签，已有的自动跳过。</p>
+<p>--inject 是幂等的：给每个文章页的 <!-- MEMORIAL-DAY-GRAYSCALE -->
+<script>document.documentElement.style.filter="grayscale(1)";</script>
+<!-- /MEMORIAL-DAY-GRAYSCALE -->
+</body> 前注入一行 cwbiblog.js 的 script 标签，已有的自动跳过。</p>
 <p><span class="hl">所以现在的发文章流程变成了两步：文章编辑器.py 导出 → 再跑一遍 CWBI转换器.py。漏了第二步的话，.cwb 会停留在旧内容，首页卡片显示过期信息，而文章页本身是对的——特别容易漏。</span></p>
 <h2 id="cwbijs">五、前端读取：cwbi.js 解析器</h2>
 <p>js/js/cwbi.js 是 CWBI 的核心解析器，无依赖，干四件事：</p>
@@ -1220,5 +1223,8 @@ python &quot;实用工具/CWBI转换器.py&quot; --inject   # 额外给文章页
     <script defer src="../../../js/js/retro-1024.js?v=1024"></script>
     <!-- 每年10月26日限定：Warma 生日彩带彩蛋（勿删，由 实用工具/注入Warma生日.py 维护） -->
     <script defer src="../../../js/js/warma-birthday.js"></script>
+<!-- MEMORIAL-DAY-GRAYSCALE -->
+<script>document.documentElement.style.filter="grayscale(1)";</script>
+<!-- /MEMORIAL-DAY-GRAYSCALE -->
 </body>
 </html>
